@@ -163,12 +163,173 @@
     return "var(--wire-signal)";
   }
 
-  function routePoints(a, b, waypoints) {
+  // ---------- obstacle-avoiding wire routing ----------
+  // Wires without manual bends are routed orthogonally around every part's
+  // body (inflated by CLEAR) with A* over a sparse grid whose lines are the
+  // obstacle edges plus the wire's own endpoints. Bends cost extra so routes
+  // stay simple; if no detour exists the simple Z route is used.
+  const STUB = 16, CLEAR = 10, BEND = 40, REGION = 240, LANE = 8, OVERLAP = 3;
+  // last routed path of each wire, so other wires avoid running on top of it
+  const routed = new Map();
+  function obstacleRects() {
+    const out = [];
+    for (const c of S.comps.values()) {
+      const [bw, bh] = size(typeOf(c), c.rotation || 0);
+      out.push({ x1: c.x - CLEAR, y1: c.y - CLEAR, x2: c.x + bw + CLEAR, y2: c.y + bh + CLEAR });
+    }
+    return out;
+  }
+  const inside = (o, p) => p[0] > o.x1 && p[0] < o.x2 && p[1] > o.y1 && p[1] < o.y2;
+  // segment (axis-aligned) passes through the open interior of o
+  function hits(o, x1, y1, x2, y2) {
+    if (y1 === y2) return y1 > o.y1 && y1 < o.y2 && Math.max(x1, x2) > o.x1 && Math.min(x1, x2) < o.x2;
+    return x1 > o.x1 && x1 < o.x2 && Math.max(y1, y2) > o.y1 && Math.min(y1, y2) < o.y2;
+  }
+  // other wires' segments indexed by line: horizontal by y, vertical by x, as [lo, hi]
+  function segIndex(segs) {
+    const hSeg = new Map(), vSeg = new Map();
+    const add = (m, k, lo, hi) => { let l = m.get(k); if (!l) m.set(k, (l = [])); l.push([lo, hi]); };
+    for (const [p, q] of segs) {
+      if (p[1] === q[1]) add(hSeg, p[1], Math.min(p[0], q[0]), Math.max(p[0], q[0]));
+      else if (p[0] === q[0]) add(vSeg, p[0], Math.min(p[1], q[1]), Math.max(p[1], q[1]));
+    }
+    const overlaps = (l, a, b) => !!l && l.some(([lo, hi]) => hi > Math.min(a, b) && lo < Math.max(a, b));
+    return (x1, y1, x2, y2) => (y1 === y2 ? overlaps(hSeg.get(y1), x1, x2) : overlaps(vSeg.get(x1), y1, y2));
+  }
+  // lanes: extra candidate lines {x: Set, y: Set} beside wires this route overlapped
+  function astar(a1, adir, b1, bdir, obs, bounds, onSeg, lanes) {
+    const xsSet = new Set([a1[0], b1[0], (a1[0] + b1[0]) / 2, ...lanes.x]);
+    const ysSet = new Set([a1[1], b1[1], (a1[1] + b1[1]) / 2, ...lanes.y]);
+    for (const o of obs) { xsSet.add(o.x1); xsSet.add(o.x2); ysSet.add(o.y1); ysSet.add(o.y2); }
+    const inB = (v, lo, hi) => v >= lo && v <= hi;
+    const xs = [...xsSet].filter((x) => !bounds || inB(x, bounds.x1, bounds.x2)).sort((p, q) => p - q);
+    const ys = [...ysSet].filter((y) => !bounds || inB(y, bounds.y1, bounds.y2)).sort((p, q) => p - q);
+    const nx = xs.length, ny = ys.length;
+    const si = xs.indexOf(a1[0]), sj = ys.indexOf(a1[1]), ti = xs.indexOf(b1[0]), tj = ys.indexOf(b1[1]);
+    if (si < 0 || sj < 0 || ti < 0 || tj < 0) return null;
+    const rel = bounds ? obs.filter((o) => o.x2 > bounds.x1 && o.x1 < bounds.x2 && o.y2 > bounds.y1 && o.y1 < bounds.y2) : obs;
+    // edge blocking caches: horizontal edge (i,j)->(i+1,j), vertical (i,j)->(i,j+1)
+    const hBlk = new Int8Array(nx * ny).fill(-1), vBlk = new Int8Array(nx * ny).fill(-1);
+    const blockedH = (i, j) => {
+      const k = j * nx + i;
+      if (hBlk[k] < 0) hBlk[k] = rel.some((o) => hits(o, xs[i], ys[j], xs[i + 1], ys[j])) ? 1 : 0;
+      return hBlk[k] === 1;
+    };
+    const blockedV = (i, j) => {
+      const k = j * nx + i;
+      if (vBlk[k] < 0) vBlk[k] = rel.some((o) => hits(o, xs[i], ys[j], xs[i], ys[j + 1])) ? 1 : 0;
+      return vBlk[k] === 1;
+    };
+    // edges lying on another wire's segment cost extra (onSeg)
+    const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    const dirIdx = (d) => DIRS.findIndex((x) => x[0] === d[0] && x[1] === d[1]);
+    const startD = Math.max(0, dirIdx(adir));
+    const endD = Math.max(0, dirIdx([-bdir[0], -bdir[1]])); // arrive heading into the pin
+    const N = nx * ny * 4;
+    const g = new Float64Array(N).fill(Infinity), prev = new Int32Array(N).fill(-1);
+    const h = (i, j) => Math.abs(xs[i] - xs[ti]) + Math.abs(ys[j] - ys[tj]);
+    // binary heap of [f, state]
+    const heap = [];
+    const push = (f, s) => { heap.push([f, s]); let n = heap.length - 1; while (n > 0) { const p = (n - 1) >> 1; if (heap[p][0] <= heap[n][0]) break; [heap[p], heap[n]] = [heap[n], heap[p]]; n = p; } };
+    const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let n = 0; for (;;) { const l = 2 * n + 1, r = l + 1; let m = n; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === n) break; [heap[m], heap[n]] = [heap[n], heap[m]]; n = m; } } return top; };
+    const st = (i, j, d) => (j * nx + i) * 4 + d;
+    const s0 = st(si, sj, startD);
+    g[s0] = 0; push(h(si, sj), s0);
+    let goal = -1;
+    while (heap.length) {
+      const [f, s] = pop();
+      const d = s & 3, cell = s >> 2, i = cell % nx, j = (cell / nx) | 0;
+      if (f - h(i, j) > g[s] + 1e-9) continue;
+      if (i === ti && j === tj) {
+        const extra = d === endD ? 0 : BEND;
+        if (goal < 0 || g[s] + extra < g[goal] + (((goal & 3) === endD) ? 0 : BEND)) goal = s;
+        if (extra === 0) break;
+        continue;
+      }
+      for (let nd = 0; nd < 4; nd++) {
+        if (nd === (d ^ 1)) continue; // no U-turns in place
+        const [dx, dy] = DIRS[nd];
+        const ni = i + dx, nj = j + dy;
+        if (ni < 0 || nj < 0 || ni >= nx || nj >= ny) continue;
+        if (dy === 0 ? blockedH(Math.min(i, ni), j) : blockedV(i, Math.min(j, nj))) continue;
+        const ns = st(ni, nj, nd);
+        const len = Math.abs(xs[ni] - xs[i]) + Math.abs(ys[nj] - ys[j]);
+        const cost = g[s] + len + (nd === d ? 0 : BEND) + (onSeg(xs[i], ys[j], xs[ni], ys[nj]) ? len * OVERLAP : 0);
+        if (cost < g[ns]) { g[ns] = cost; prev[ns] = s; push(cost + h(ni, nj), ns); }
+      }
+    }
+    if (goal < 0) return null;
+    const path = [];
+    for (let s = goal; s >= 0; s = prev[s]) { const cell = s >> 2; path.push([xs[cell % nx], ys[(cell / nx) | 0]]); }
+    return path.reverse();
+  }
+  function simplify(pts) {
+    const out = [];
+    for (const p of pts) {
+      if (out.length && out[out.length - 1][0] === p[0] && out[out.length - 1][1] === p[1]) continue;
+      if (out.length >= 2) {
+        const q = out[out.length - 1], r = out[out.length - 2];
+        if ((r[0] === q[0] && q[0] === p[0]) || (r[1] === q[1] && q[1] === p[1])) { out[out.length - 1] = p; continue; }
+      }
+      out.push(p);
+    }
+    return out;
+  }
+  function autoRoute(a, b, wireId) {
+    const a1 = [a.x + a.dx * STUB, a.y + a.dy * STUB];
+    const b1 = [b.x + b.dx * STUB, b.y + b.dy * STUB];
+    // parts the stub ends sit in (overlapping parts) cannot be avoided; ignore them
+    const obs = obstacleRects().filter((o) => !inside(o, a1) && !inside(o, b1));
+    const bounds = {
+      x1: Math.min(a1[0], b1[0]) - REGION, x2: Math.max(a1[0], b1[0]) + REGION,
+      y1: Math.min(a1[1], b1[1]) - REGION, y2: Math.max(a1[1], b1[1]) + REGION,
+    };
+    const adir = [a.dx, a.dy], bdir = [b.dx, b.dy];
+    const segs = [];
+    for (const [id, pts] of routed) {
+      if (id === wireId || !S.wires.has(id)) continue;
+      for (let k = 1; k < pts.length; k++) segs.push([pts[k - 1], pts[k]]);
+    }
+    const onSeg = segIndex(segs);
+    // Route; where the route still runs on top of another wire, add parallel
+    // lanes beside those lines and try again (keeps the search grid small).
+    const lanes = { x: new Set(), y: new Set() };
+    // seed lanes beside wires passing close to the route's box, so a route can
+    // run parallel to a neighbor instead of detouring around it
+    const nb = { x1: Math.min(a1[0], b1[0]) - 4 * LANE, x2: Math.max(a1[0], b1[0]) + 4 * LANE, y1: Math.min(a1[1], b1[1]) - 4 * LANE, y2: Math.max(a1[1], b1[1]) + 4 * LANE };
+    for (const [p, q] of segs) {
+      if (Math.max(p[0], q[0]) < nb.x1 || Math.min(p[0], q[0]) > nb.x2 || Math.max(p[1], q[1]) < nb.y1 || Math.min(p[1], q[1]) > nb.y2) continue;
+      if (p[0] === q[0]) { lanes.x.add(p[0] - LANE); lanes.x.add(p[0] + LANE); }
+      else if (p[1] === q[1]) { lanes.y.add(p[1] - LANE); lanes.y.add(p[1] + LANE); }
+    }
+    let mid = null;
+    for (let iter = 0; iter < 4; iter++) {
+      const r = astar(a1, adir, b1, bdir, obs, bounds, onSeg, lanes) || astar(a1, adir, b1, bdir, obs, null, onSeg, lanes);
+      if (!r) break;
+      mid = r;
+      let added = false;
+      const lane = (set, v) => { for (const d of [LANE, -LANE, 2 * LANE, -2 * LANE]) if (!set.has(v + d)) { set.add(v + d); added = true; } };
+      for (let k = 1; k < r.length; k++) {
+        const [p, q] = [r[k - 1], r[k]];
+        if (!onSeg(p[0], p[1], q[0], q[1])) continue;
+        if (p[1] === q[1]) lane(lanes.y, p[1]); else lane(lanes.x, p[0]);
+      }
+      if (!added) break;
+    }
+    if (!mid) return null;
+    return simplify([[a.x, a.y], ...mid, [b.x, b.y]]);
+  }
+
+  function routePoints(a, b, waypoints, wireId) {
+    if (!(waypoints && waypoints.length) && (a.dx || a.dy) && (b.dx || b.dy)) {
+      const r = autoRoute(a, b, wireId);
+      if (r) return r;
+    }
     const pts = [[a.x, a.y]];
     if (waypoints && waypoints.length) {
       for (const p of waypoints) pts.push([p.x, p.y]);
     } else {
-      const stub = 16;
+      const stub = STUB;
       const a1 = [a.x + a.dx * stub, a.y + a.dy * stub];
       const b1 = [b.x + b.dx * stub, b.y + b.dy * stub];
       pts.push(a1);
@@ -196,7 +357,8 @@
     g.replaceChildren();
     const ca = S.comps.get(w.a.instance), cb = S.comps.get(w.b.instance);
     if (!ca || !cb) return g;
-    const pts = routePoints(pinPos(ca, w.a.pin), pinPos(cb, w.b.pin), w.waypoints);
+    const pts = routePoints(pinPos(ca, w.a.pin), pinPos(cb, w.b.pin), w.waypoints, w.id);
+    routed.set(w.id, pts);
     const d = pathD(pts);
     el("path", { class: "wire-hit", d }, g);
     el("path", { class: "wire", d, stroke: wireColor(w) }, g);
@@ -215,6 +377,7 @@
     gComps.replaceChildren();
     gWires.replaceChildren();
     for (const c of S.comps.values()) renderComp(c);
+    routed.clear();
     for (const w of S.wires.values()) renderWire(w);
     highlightSelection();
     drawWarnings();
@@ -301,6 +464,7 @@
       for (const t of touched) if (t.kind === "w") { const w = S.wires.get(t.id); if (w) { compIds.add(w.a.instance); compIds.add(w.b.instance); } }
       for (const id of compIds) { const c = S.comps.get(id); if (c) renderComp(c); }
       gWires.replaceChildren();
+      routed.clear();
       for (const w of S.wires.values()) renderWire(w);
       highlightSelection();
       drawWarnings();

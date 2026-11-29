@@ -17,6 +17,10 @@ The service SHALL be distributed as a Docker image containing a single staticall
 - **WHEN** an operator inspects the running container's process
 - **THEN** it is not running as uid 0
 
+#### Scenario: New assets after an upgrade
+- **WHEN** the service is upgraded to a build whose embedded web assets changed and a user reloads a page
+- **THEN** the page references the assets with a new content-derived version and the browser loads the new assets instead of cached ones
+
 ### Requirement: Environment configuration
 The service SHALL read its configuration from environment variables, with command-line flags overriding them: listen address, data directory, public base URL, and log level. Invalid values SHALL make the service exit at startup with a non-zero status and a message naming the variable.
 

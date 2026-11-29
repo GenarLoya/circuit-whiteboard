@@ -131,11 +131,6 @@
       </label>
     {{end}}
     <div class="row">
-      <label>X <input name="x" value="{{.Inst.X}}" inputmode="numeric"></label>
-      <label>Y <input name="y" value="{{.Inst.Y}}" inputmode="numeric"></label>
-      <label>Rotation <select name="rotation">{{range $r := .Rotations}}<option value="{{$r}}" {{if eq $r $.Inst.Rotation}}selected{{end}}>{{$r}}°</option>{{end}}</select></label>
-    </div>
-    <div class="row">
       <button class="btn primary" type="submit">Apply</button>
       <button class="btn ghost" type="button" data-action="rotate">Rotate</button>
       <button class="btn ghost" type="button" data-action="duplicate">Duplicate</button>

@@ -31,6 +31,21 @@ The workspace page SHALL render the circuit on a blueprint-style grid canvas tha
 - **WHEN** a user hovers a pin
 - **THEN** a tooltip shows the pin label, role, capabilities and the net it belongs to
 
+### Requirement: Automatic wire routing
+A wire without waypoints SHALL be drawn with horizontal and vertical segments that leave each pin outward, go around the bodies of all components rather than under them, and run beside other wires rather than on top of them. When no such route exists the wire SHALL still be drawn. Routing SHALL affect display only, never the stored wire or the netlist.
+
+#### Scenario: Wire routed around a part
+- **WHEN** a wire without waypoints connects `U1.SDA` to `DS1.SDA` and the straight path between them crosses `U1`'s body
+- **THEN** the wire is drawn around `U1` with right-angle bends and no segment passes over any component body
+
+#### Scenario: Parallel wires stay visible
+- **WHEN** two wires without waypoints, `SDA` and `SCL`, would follow the same path
+- **THEN** they are drawn side by side on separate lanes so both remain visible
+
+#### Scenario: Manual waypoints win
+- **WHEN** a wire has waypoints
+- **THEN** it is drawn through its waypoints exactly as stored, without automatic routing
+
 ### Requirement: Component palette
 The workspace page SHALL show the component library grouped by category with a search box. Dragging an entry onto the canvas, or clicking it, SHALL place a new instance.
 
@@ -39,7 +54,7 @@ The workspace page SHALL show the component library grouped by category with a s
 - **THEN** a new LED instance is placed at the drop point, snapped to the grid
 
 ### Requirement: Editing components
-Users SHALL be able to select, move (snapping to the grid), rotate in 90° steps, duplicate and delete components, and edit their designator and properties in a property panel.
+Users SHALL be able to select, move (snapping to the grid), rotate in 90° steps, duplicate and delete components, and edit their designator and properties in a property panel. Components SHALL be moved only by dragging on the canvas and rotated only with the Rotate button or the R key; the property panel SHALL NOT show position or rotation fields.
 
 #### Scenario: Move
 - **WHEN** a user drags `R1` to a new location and releases
@@ -48,6 +63,14 @@ Users SHALL be able to select, move (snapping to the grid), rotate in 90° steps
 #### Scenario: Edit property
 - **WHEN** a user changes `R1`'s resistance to "1kΩ" in the property panel
 - **THEN** the value is saved and the symbol label updates
+
+#### Scenario: Property panel fields
+- **WHEN** a user selects `R1`
+- **THEN** the property panel shows the designator and `R1`'s properties with Apply, Rotate, Duplicate and Delete buttons, and no X, Y or rotation inputs
+
+#### Scenario: Rotate button
+- **WHEN** a user selects `R1` and clicks Rotate
+- **THEN** `R1` rotates 90° clockwise and one update operation is saved
 
 #### Scenario: Delete key
 - **WHEN** a user selects `D1` and presses Delete

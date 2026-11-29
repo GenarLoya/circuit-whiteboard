@@ -4,7 +4,9 @@ package web
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"embed"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -17,6 +19,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 
 	"circuitwb/internal/api"
 	"circuitwb/internal/circuit"
@@ -86,7 +89,24 @@ func Mount(app *server.App, mux *http.ServeMux) {
 }
 
 // assetVersion busts browser caches across releases.
-func assetVersion() string { return server.Version }
+// assetVersion is a hash of the embedded static files, so browsers fetch new
+// assets after every rebuild that changes them (they are cached for an hour).
+var assetVersion = sync.OnceValue(func() string {
+	h := sha256.New()
+	_ = fs.WalkDir(staticFS, "static", func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		b, err := staticFS.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		io.WriteString(h, path)
+		h.Write(b)
+		return nil
+	})
+	return hex.EncodeToString(h.Sum(nil))[:12]
+})
 
 type page struct {
 	Title        string
@@ -274,16 +294,15 @@ type pinInfo struct {
 }
 
 type propsData struct {
-	WS        *model.Snapshot
-	Inst      *model.Instance
-	Type      *library.ComponentType
-	Pins      []pinInfo
-	Rotations []int
-	Wire      *model.Wire
-	From, To  string
-	Net       string
-	Colors    []string
-	Error     string
+	WS       *model.Snapshot
+	Inst     *model.Instance
+	Type     *library.ComponentType
+	Pins     []pinInfo
+	Wire     *model.Wire
+	From, To string
+	Net      string
+	Colors   []string
+	Error    string
 }
 
 var wireColors = []string{"", "#ef4444", "#111827", "#f97316", "#facc15", "#22c55e", "#3b82f6", "#a855f7", "#f8fafc"}
@@ -301,7 +320,7 @@ func (w *Web) renderProps(rw http.ResponseWriter, snap *model.Snapshot, sel, err
 		if !ok {
 			t = &library.ComponentType{ID: in.TypeID, Name: in.TypeID + " (missing type)"}
 		}
-		d := propsData{WS: snap, Inst: in, Type: t, Rotations: []int{0, 90, 180, 270}, Error: errMsg}
+		d := propsData{WS: snap, Inst: in, Type: t, Error: errMsg}
 		for _, p := range t.Pins {
 			d.Pins = append(d.Pins, pinInfo{p, nl.NetOf(in.ID, p.ID)})
 		}
@@ -364,15 +383,6 @@ func (w *Web) saveProps(rw http.ResponseWriter, r *http.Request) {
 		if d := strings.TrimSpace(r.FormValue("designator")); d != "" && d != in.Designator {
 			op.Designator = &d
 		}
-		if x, err := strconv.ParseFloat(r.FormValue("x"), 64); err == nil && x != in.X {
-			op.X = &x
-		}
-		if y, err := strconv.ParseFloat(r.FormValue("y"), 64); err == nil && y != in.Y {
-			op.Y = &y
-		}
-		if rot, err := strconv.Atoi(r.FormValue("rotation")); err == nil && rot != in.Rotation {
-			op.Rotation = &rot
-		}
 		for k, vs := range r.PostForm {
 			if key, ok := strings.CutPrefix(k, "prop."); ok && len(vs) > 0 && vs[0] != in.Props[key] {
 				if op.Props == nil {
@@ -381,7 +391,7 @@ func (w *Web) saveProps(rw http.ResponseWriter, r *http.Request) {
 				op.Props[key] = vs[0]
 			}
 		}
-		if op.Designator == nil && op.X == nil && op.Y == nil && op.Rotation == nil && op.Props == nil {
+		if op.Designator == nil && op.Props == nil {
 			w.renderProps(rw, snap, sel, "")
 			return
 		}
