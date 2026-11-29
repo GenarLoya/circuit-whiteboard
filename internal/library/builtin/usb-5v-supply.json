@@ -1,0 +1,34 @@
+{
+  "id": "usb-5v-supply",
+  "name": "USB 5V supply",
+  "category": "power",
+  "tags": [
+    "usb",
+    "power",
+    "5v",
+    "supply"
+  ],
+  "description": "5 V from a USB charger or breakout.",
+  "prefix": "J",
+  "width": 80,
+  "height": 60,
+  "color": "#374151",
+  "pins": [
+    {
+      "id": "5V",
+      "label": "5V",
+      "side": "r",
+      "offset": 20,
+      "role": "power-out",
+      "voltage": 5
+    },
+    {
+      "id": "GND",
+      "label": "GND",
+      "side": "r",
+      "offset": 40,
+      "role": "ground"
+    }
+  ],
+  "builtin": true
+}

@@ -1,0 +1,333 @@
+{
+  "id": "arduino-uno",
+  "name": "Arduino Uno R3",
+  "category": "microcontroller",
+  "tags": [
+    "arduino",
+    "atmega328p",
+    "uno",
+    "avr"
+  ],
+  "description": "Arduino Uno R3 (ATmega328P). 5 V logic. PWM on D3, D5, D6, D9, D10, D11. SDA/SCL headers are the same signals as A4/A5.",
+  "prefix": "U",
+  "width": 160,
+  "height": 380,
+  "color": "#0e7490",
+  "source": "Arduino Uno Rev3 schematic / pinout",
+  "pins": [
+    {
+      "id": "IOREF",
+      "label": "IOREF",
+      "side": "l",
+      "offset": 20,
+      "role": "power-out",
+      "voltage": 5
+    },
+    {
+      "id": "RESET",
+      "label": "RESET",
+      "side": "l",
+      "offset": 40,
+      "role": "control",
+      "voltage": 5
+    },
+    {
+      "id": "3V3",
+      "label": "3.3V",
+      "side": "l",
+      "offset": 60,
+      "role": "power-out",
+      "voltage": 3.3
+    },
+    {
+      "id": "5V",
+      "label": "5V",
+      "side": "l",
+      "offset": 80,
+      "role": "power-out",
+      "voltage": 5
+    },
+    {
+      "id": "GND1",
+      "label": "GND",
+      "side": "l",
+      "offset": 100,
+      "role": "ground",
+      "internalNet": "GND"
+    },
+    {
+      "id": "GND2",
+      "label": "GND",
+      "side": "l",
+      "offset": 120,
+      "role": "ground",
+      "internalNet": "GND"
+    },
+    {
+      "id": "VIN",
+      "label": "VIN",
+      "side": "l",
+      "offset": 140,
+      "role": "power-in"
+    },
+    {
+      "id": "A0",
+      "label": "A0",
+      "side": "l",
+      "offset": 160,
+      "role": "digital-io",
+      "caps": [
+        "adc"
+      ],
+      "voltage": 5
+    },
+    {
+      "id": "A1",
+      "label": "A1",
+      "side": "l",
+      "offset": 180,
+      "role": "digital-io",
+      "caps": [
+        "adc"
+      ],
+      "voltage": 5
+    },
+    {
+      "id": "A2",
+      "label": "A2",
+      "side": "l",
+      "offset": 200,
+      "role": "digital-io",
+      "caps": [
+        "adc"
+      ],
+      "voltage": 5
+    },
+    {
+      "id": "A3",
+      "label": "A3",
+      "side": "l",
+      "offset": 220,
+      "role": "digital-io",
+      "caps": [
+        "adc"
+      ],
+      "voltage": 5
+    },
+    {
+      "id": "A4",
+      "label": "A4 (SDA)",
+      "side": "l",
+      "offset": 240,
+      "role": "digital-io",
+      "caps": [
+        "adc",
+        "i2c-sda"
+      ],
+      "voltage": 5,
+      "internalNet": "SDA"
+    },
+    {
+      "id": "A5",
+      "label": "A5 (SCL)",
+      "side": "l",
+      "offset": 260,
+      "role": "digital-io",
+      "caps": [
+        "adc",
+        "i2c-scl"
+      ],
+      "voltage": 5,
+      "internalNet": "SCL"
+    },
+    {
+      "id": "D0",
+      "label": "D0 (RX)",
+      "side": "r",
+      "offset": 20,
+      "role": "digital-io",
+      "caps": [
+        "uart-rx"
+      ],
+      "voltage": 5
+    },
+    {
+      "id": "D1",
+      "label": "D1 (TX)",
+      "side": "r",
+      "offset": 40,
+      "role": "digital-io",
+      "caps": [
+        "uart-tx"
+      ],
+      "voltage": 5
+    },
+    {
+      "id": "D2",
+      "label": "D2",
+      "side": "r",
+      "offset": 60,
+      "role": "digital-io",
+      "caps": [
+        "interrupt"
+      ],
+      "voltage": 5
+    },
+    {
+      "id": "D3",
+      "label": "D3",
+      "side": "r",
+      "offset": 80,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt"
+      ],
+      "voltage": 5
+    },
+    {
+      "id": "D4",
+      "label": "D4",
+      "side": "r",
+      "offset": 100,
+      "role": "digital-io",
+      "voltage": 5
+    },
+    {
+      "id": "D5",
+      "label": "D5",
+      "side": "r",
+      "offset": 120,
+      "role": "digital-io",
+      "caps": [
+        "pwm"
+      ],
+      "voltage": 5
+    },
+    {
+      "id": "D6",
+      "label": "D6",
+      "side": "r",
+      "offset": 140,
+      "role": "digital-io",
+      "caps": [
+        "pwm"
+      ],
+      "voltage": 5
+    },
+    {
+      "id": "D7",
+      "label": "D7",
+      "side": "r",
+      "offset": 160,
+      "role": "digital-io",
+      "voltage": 5
+    },
+    {
+      "id": "D8",
+      "label": "D8",
+      "side": "r",
+      "offset": 180,
+      "role": "digital-io",
+      "voltage": 5
+    },
+    {
+      "id": "D9",
+      "label": "D9",
+      "side": "r",
+      "offset": 200,
+      "role": "digital-io",
+      "caps": [
+        "pwm"
+      ],
+      "voltage": 5
+    },
+    {
+      "id": "D10",
+      "label": "D10",
+      "side": "r",
+      "offset": 220,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "spi-cs"
+      ],
+      "voltage": 5
+    },
+    {
+      "id": "D11",
+      "label": "D11",
+      "side": "r",
+      "offset": 240,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "spi-mosi"
+      ],
+      "voltage": 5
+    },
+    {
+      "id": "D12",
+      "label": "D12",
+      "side": "r",
+      "offset": 260,
+      "role": "digital-io",
+      "caps": [
+        "spi-miso"
+      ],
+      "voltage": 5
+    },
+    {
+      "id": "D13",
+      "label": "D13 (LED)",
+      "side": "r",
+      "offset": 280,
+      "role": "digital-io",
+      "caps": [
+        "spi-sck"
+      ],
+      "voltage": 5
+    },
+    {
+      "id": "GND3",
+      "label": "GND",
+      "side": "r",
+      "offset": 300,
+      "role": "ground",
+      "internalNet": "GND"
+    },
+    {
+      "id": "AREF",
+      "label": "AREF",
+      "side": "r",
+      "offset": 320,
+      "role": "analog-in",
+      "voltage": 5
+    },
+    {
+      "id": "SDA",
+      "label": "SDA",
+      "side": "r",
+      "offset": 340,
+      "role": "digital-io",
+      "caps": [
+        "i2c-sda"
+      ],
+      "voltage": 5,
+      "internalNet": "SDA"
+    },
+    {
+      "id": "SCL",
+      "label": "SCL",
+      "side": "r",
+      "offset": 360,
+      "role": "digital-io",
+      "caps": [
+        "i2c-scl"
+      ],
+      "voltage": 5,
+      "internalNet": "SCL"
+    }
+  ],
+  "builtin": true
+}

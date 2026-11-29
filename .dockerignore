@@ -1,0 +1,13 @@
+# keep the build context small and free of local state and secrets
+.data/
+.env
+.git/
+openspec/
+.claude/
+.agents/
+docs/
+*.md
+circuitwb
+bin/
+*.test
+*.out

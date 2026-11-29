@@ -1,0 +1,223 @@
+{{define "editor"}}{{template "head" .}}
+<body class="editor" data-workspace="{{.WS.ID}}" data-revision="{{.WS.Revision}}" data-share="{{.ShareLink}}" data-mcp="{{.MCPURL}}">
+<header class="topbar">
+  {{template "topbar" .}}
+  <span class="sep">/</span>
+  <h1 class="ws-name" id="ws-name" title="Click to rename" tabindex="0">{{.WS.Name}}</h1>
+  <span class="badge" id="rev-badge" title="Revision">r{{.WS.Revision}}</span>
+  <span class="conn" id="conn" data-state="connecting" title="Live connection"><i></i><span>connecting…</span></span>
+  <span class="grow"></span>
+  <div class="presence" id="presence" aria-label="People and agents here"></div>
+  <button class="btn ghost small" id="me" type="button" title="Your display name (click to change)"></button>
+  <button class="btn primary" id="share" type="button" title="Copy the link and MCP instructions for an AI agent">Share with agent</button>
+</header>
+
+<div class="workbench">
+  <aside class="sidebar left" aria-label="Component palette">
+    <div class="panel-head">
+      <input type="search" name="q" placeholder="Search parts…" aria-label="Search components"
+        hx-get="/whiteboard/{{.WS.ID}}/panel/palette" hx-trigger="input changed delay:200ms, search" hx-target="#palette" hx-swap="innerHTML">
+    </div>
+    <div id="palette" class="palette">{{template "palette" .}}</div>
+    <div class="panel-foot"><a href="/components/new?return=/whiteboard/{{.WS.ID}}" class="btn ghost small">+ New component type</a></div>
+  </aside>
+
+  <main class="stage">
+    <svg id="canvas" tabindex="0" aria-label="Circuit canvas">
+      <defs>
+        <pattern id="grid-minor" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" class="grid-minor"/></pattern>
+        <pattern id="grid-major" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#grid-minor)"/><path d="M100 0H0V100" fill="none" class="grid-major"/></pattern>
+      </defs>
+      <rect id="grid" x="-50000" y="-50000" width="100000" height="100000" fill="url(#grid-major)"/>
+      <g id="viewport">
+        <g id="wires"></g>
+        <g id="comps"></g>
+        <g id="overlay"></g>
+      </g>
+    </svg>
+    <div class="stage-tools" role="toolbar" aria-label="View">
+      <button class="btn ghost small" type="button" data-action="zoom-in" title="Zoom in">+</button>
+      <button class="btn ghost small" type="button" data-action="zoom-out" title="Zoom out">-</button>
+      <button class="btn ghost small" type="button" data-action="fit" title="Fit circuit">Fit</button>
+    </div>
+    <div class="hint" id="hint">Drag parts from the left. Drag from a pin to another pin to wire. Click a pin, click empty space to add bends, click the target pin to finish. <kbd>R</kbd> rotate · <kbd>Del</kbd> delete · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplicate · <kbd>Esc</kbd> cancel</div>
+    <div class="tooltip" id="tooltip" hidden></div>
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+  </main>
+
+  <aside class="sidebar right">
+    <nav class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="props">Properties</button>
+      <button role="tab" aria-selected="false" data-tab="netlist">Netlist</button>
+      <button role="tab" aria-selected="false" data-tab="guide">Wiring</button>
+      <button role="tab" aria-selected="false" data-tab="checks">Warnings <span class="count" id="warn-count"></span></button>
+    </nav>
+    <section class="tabpanel" data-panel="props" id="props-panel"
+      hx-get="/whiteboard/{{.WS.ID}}/panel/props" hx-trigger="load" hx-swap="innerHTML"></section>
+    <section class="tabpanel" data-panel="netlist" hidden
+      hx-get="/whiteboard/{{.WS.ID}}/panel/netlist" hx-trigger="load, cw:revision from:body" hx-swap="innerHTML"></section>
+    <section class="tabpanel" data-panel="guide" hidden
+      hx-get="/whiteboard/{{.WS.ID}}/panel/guide" hx-trigger="load, cw:revision from:body" hx-swap="innerHTML"></section>
+    <section class="tabpanel" data-panel="checks" id="checks-panel" hidden
+      hx-get="/whiteboard/{{.WS.ID}}/panel/checks" hx-trigger="load, cw:revision from:body" hx-swap="innerHTML"></section>
+  </aside>
+</div>
+
+<dialog id="share-dialog">
+  <form method="dialog">
+    <h2>Share with an AI agent</h2>
+    <p>Copied to your clipboard. Paste it to your agent:</p>
+    <pre id="share-text"></pre>
+    <menu><button class="btn primary" value="ok">Done</button></menu>
+  </form>
+</dialog>
+<div class="overlay-msg" id="deleted-msg" hidden>
+  <div><h2>This workspace was deleted</h2><p><a class="btn primary" href="/">Back to workspaces</a></p></div>
+</div>
+<script src="/static/canvas.js?v={{.AssetVersion}}"></script>
+</body></html>
+{{end}}
+
+{{define "palette"}}
+{{range .Groups}}
+<details open class="pal-group">
+  <summary>{{.Category}} <span class="muted">{{len .Types}}</span></summary>
+  <ul>
+  {{range .Types}}
+    <li class="pal-item" draggable="true" data-type="{{.ID}}" title="{{.Description}}" tabindex="0">
+      <span class="swatch" style="background:{{if .Color}}{{.Color}}{{else}}#334155{{end}}"></span>
+      <span class="pal-name">{{.Name}}</span>
+      {{if not .Builtin}}<span class="tag">custom</span>{{end}}
+    </li>
+  {{end}}
+  </ul>
+</details>
+{{else}}
+<p class="muted pad">No parts match. <a href="/components/new">Create one</a>.</p>
+{{end}}
+{{end}}
+
+{{define "props-empty"}}
+<div class="pad">
+  <p class="muted">Select a part or a wire to edit it.</p>
+  <dl class="stats">
+    <dt>Parts</dt><dd>{{len .WS.Instances}}</dd>
+    <dt>Wires</dt><dd>{{len .WS.Wires}}</dd>
+    <dt>Revision</dt><dd>{{.WS.Revision}}</dd>
+  </dl>
+  <form class="stack" hx-post="/whiteboard/{{.WS.ID}}/panel/rename" hx-target="#props-panel" hx-swap="innerHTML">
+    <label>Workspace name <input name="name" value="{{.WS.Name}}" maxlength="120" required></label>
+    <label>Description <textarea name="description" rows="3">{{.WS.Description}}</textarea></label>
+    <button class="btn" type="submit">Save</button>
+  </form>
+</div>
+{{end}}
+
+{{define "props-component"}}
+<div class="pad">
+  {{with .Error}}<p class="error-text" role="alert">{{.}}</p>{{end}}
+  <h3>{{.Inst.Designator}} <span class="muted">{{.Type.Name}}</span></h3>
+  {{if .Type.Description}}<p class="muted small">{{.Type.Description}}</p>{{end}}
+  <form class="stack" hx-post="/whiteboard/{{.WS.ID}}/panel/props?sel=c:{{.Inst.ID}}" hx-target="#props-panel" hx-swap="innerHTML">
+    <label>Designator <input name="designator" value="{{.Inst.Designator}}" maxlength="16" required pattern="[A-Za-z][A-Za-z0-9_\-]*"></label>
+    {{range .Type.Props}}
+      {{$v := index $.Inst.Props .Key}}
+      <label>{{.Label}}{{if .Unit}} <span class="muted">({{.Unit}})</span>{{end}}
+      {{if eq .Type "enum"}}
+        <select name="prop.{{.Key}}">{{range .Options}}<option {{if eq . $v}}selected{{end}}>{{.}}</option>{{end}}</select>
+      {{else}}
+        <input name="prop.{{.Key}}" value="{{$v}}" maxlength="64" {{if eq .Type "number"}}inputmode="decimal"{{end}}>
+      {{end}}
+      </label>
+    {{end}}
+    <div class="row">
+      <label>X <input name="x" value="{{.Inst.X}}" inputmode="numeric"></label>
+      <label>Y <input name="y" value="{{.Inst.Y}}" inputmode="numeric"></label>
+      <label>Rotation <select name="rotation">{{range $r := .Rotations}}<option value="{{$r}}" {{if eq $r $.Inst.Rotation}}selected{{end}}>{{$r}}°</option>{{end}}</select></label>
+    </div>
+    <div class="row">
+      <button class="btn primary" type="submit">Apply</button>
+      <button class="btn ghost" type="button" data-action="rotate">Rotate</button>
+      <button class="btn ghost" type="button" data-action="duplicate">Duplicate</button>
+      <button class="btn danger" type="button" data-action="delete">Delete</button>
+    </div>
+  </form>
+  <h4>Pins</h4>
+  <table class="pins">
+    <thead><tr><th>Pin</th><th>Role</th><th>Net</th></tr></thead>
+    <tbody>
+    {{range .Pins}}
+      <tr data-pin="{{.ID}}"><td title="{{.ID}}">{{.Label}}</td><td><span class="role role-{{.Role}}">{{.Role}}</span>{{range .Caps}} <span class="cap">{{.}}</span>{{end}}{{if .Voltage}} <span class="muted">{{.Voltage}}V</span>{{end}}</td><td>{{if .Net}}<span class="net">{{.Net}}</span>{{else}}<span class="muted">—</span>{{end}}</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+</div>
+{{end}}
+
+{{define "props-wire"}}
+<div class="pad">
+  {{with .Error}}<p class="error-text" role="alert">{{.}}</p>{{end}}
+  <h3>Wire <span class="muted">{{.Wire.ID}}</span></h3>
+  <p>{{.From}} → {{.To}}</p>
+  {{if .Net}}<p class="muted">Net <span class="net">{{.Net}}</span></p>{{end}}
+  <form class="stack" hx-post="/whiteboard/{{.WS.ID}}/panel/props?sel=w:{{.Wire.ID}}" hx-target="#props-panel" hx-swap="innerHTML">
+    <label>Color
+      <span class="colors">
+        {{range .Colors}}<label class="color-opt" title="{{.}}"><input type="radio" name="color" value="{{.}}" {{if eq . $.Wire.Color}}checked{{end}}><i style="background:{{if .}}{{.}}{{else}}transparent{{end}}">{{if not .}}auto{{end}}</i></label>{{end}}
+      </span>
+    </label>
+    <label>Label <input name="label" value="{{.Wire.Label}}" maxlength="40" placeholder="e.g. SDA"></label>
+    <div class="row">
+      <button class="btn primary" type="submit">Apply</button>
+      <button class="btn ghost" type="button" data-action="clear-bends">Remove bends</button>
+      <button class="btn danger" type="button" data-action="delete">Delete</button>
+    </div>
+  </form>
+</div>
+{{end}}
+
+{{define "netlist"}}
+<div class="pad">
+  {{range .Netlist.Microcontrollers}}
+  <h4>Pin map · {{.Component}} <span class="muted">{{.TypeName}}</span></h4>
+  {{if .Pins}}
+  <table class="pins">
+    <thead><tr><th>Pin</th><th>Connects to</th></tr></thead>
+    <tbody>
+    {{range .Pins}}
+      <tr><td><strong>{{.Label}}</strong>{{range .Caps}} <span class="cap">{{.}}</span>{{end}}</td>
+      <td>{{range $i, $c := .Connections}}{{if $i}}, {{end}}<span data-hl="{{$c.InstanceID}}.{{$c.Pin}}">{{$c.Component}}.{{$c.Label}}</span>{{end}}
+        {{range .Via}}<div class="muted small">via {{.Component}}{{if .Value}} ({{.Value}}){{end}} → {{range $i, $p := .Pins}}{{if $i}}, {{end}}{{$p.Component}}.{{$p.Label}}{{end}}</div>{{end}}</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+  {{else}}<p class="muted">No pins connected yet.</p>{{end}}
+  {{end}}
+  <h4>Nets</h4>
+  {{range .Netlist.Nets}}
+    <div class="netrow" data-net="{{.Name}}"><span class="net">{{.Name}}</span> {{range $i, $p := .Pins}}{{if $i}}, {{end}}{{$p.Component}}.{{$p.Label}}{{end}}</div>
+  {{else}}<p class="muted">No wires yet.</p>{{end}}
+  <p class="small"><a href="/api/v1/workspaces/{{.WS.ID}}/netlist?format=text" target="_blank" rel="noopener">Open as text</a> · <a href="/api/v1/workspaces/{{.WS.ID}}/netlist" target="_blank" rel="noopener">JSON</a></p>
+</div>
+{{end}}
+
+{{define "guide"}}
+<div class="pad">
+  {{if .Steps}}
+  <ol class="steps">
+  {{range .Steps}}
+    <li class="step step-{{.Kind}}" data-wire="{{.WireID}}"><span class="kind">{{.Kind}}</span> {{.Text}}</li>
+  {{end}}
+  </ol>
+  {{else}}<p class="muted">No wires yet. Draw a wire from one pin to another.</p>{{end}}
+  <p class="small"><a href="/api/v1/workspaces/{{.WS.ID}}/wiring-guide?format=text" target="_blank" rel="noopener">Open as text</a></p>
+</div>
+{{end}}
+
+{{define "checks"}}
+<div class="pad" data-warning-count="{{len .Warnings}}">
+  {{range .Warnings}}
+    <div class="warning" data-pins="{{join .Pins " "}}" tabindex="0"><strong>{{.Rule}}</strong><p>{{.Message}}</p></div>
+  {{else}}<p class="ok-text">No warnings.</p>{{end}}
+</div>
+{{end}}

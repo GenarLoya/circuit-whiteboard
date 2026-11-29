@@ -1,0 +1,51 @@
+{
+  "id": "potentiometer",
+  "name": "Potentiometer",
+  "category": "input",
+  "tags": [
+    "pot",
+    "knob",
+    "variable resistor"
+  ],
+  "description": "Rotary potentiometer. Ends to supply and GND, wiper to an ADC pin.",
+  "prefix": "RV",
+  "width": 120,
+  "height": 50,
+  "color": "#4b5563",
+  "props": [
+    {
+      "key": "resistance",
+      "label": "Resistance",
+      "type": "string",
+      "default": "10kΩ",
+      "unit": "Ω"
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "label": "end 1",
+      "side": "b",
+      "offset": 20,
+      "role": "passive"
+    },
+    {
+      "id": "W",
+      "label": "wiper",
+      "side": "b",
+      "offset": 60,
+      "role": "passive",
+      "caps": [
+        "signal"
+      ]
+    },
+    {
+      "id": "2",
+      "label": "end 2",
+      "side": "b",
+      "offset": 100,
+      "role": "passive"
+    }
+  ],
+  "builtin": true
+}

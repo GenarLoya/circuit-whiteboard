@@ -1,0 +1,136 @@
+{{define "components"}}{{template "head" .}}
+<body class="page">
+<header class="topbar">{{template "topbar" .}}<span class="sep">/</span><h1 class="ws-name">Component library</h1>
+  <span class="grow"></span><a class="btn primary" href="/components/new">+ New component type</a></header>
+<main class="narrow">
+  <section>
+    <h2>Custom components</h2>
+    {{if .Custom}}
+    <table class="list">
+      <thead><tr><th>Name</th><th>Id</th><th>Category</th><th class="num">Pins</th><th></th></tr></thead>
+      <tbody>
+      {{range .Custom}}
+      <tr>
+        <td>{{.Name}}</td><td><code>{{.ID}}</code></td><td>{{.Category}}</td><td class="num">{{len .Pins}}</td>
+        <td class="actions">
+          <a class="btn ghost small" href="/components/{{.ID}}/edit">Edit</a>
+          <a class="btn ghost small" href="/api/v1/library/{{.ID}}/export" download>Export JSON</a>
+          <button class="btn danger small" hx-delete="/components/{{.ID}}" hx-target="closest tr" hx-swap="outerHTML"
+            hx-confirm="Delete component type {{.Name}}?">Delete</button>
+        </td>
+      </tr>
+      {{end}}
+      </tbody>
+    </table>
+    {{else}}<div class="empty">No custom components yet.</div>{{end}}
+  </section>
+  <section>
+    <h2>Import a definition</h2>
+    <form class="stack" hx-post="/components/import" hx-target="#import-result" hx-swap="innerHTML" hx-encoding="multipart/form-data">
+      <label>JSON file <input type="file" name="file" accept="application/json,.json"></label>
+      <label>…or paste JSON <textarea name="json" rows="6" placeholder='{"id": "bme280-breakout", "name": "BME280", ...}'></textarea></label>
+      <label class="check"><input type="checkbox" name="overwrite" value="true"> Replace an existing custom component with the same id</label>
+      <button class="btn" type="submit">Import</button>
+      <div id="import-result" role="alert"></div>
+    </form>
+  </section>
+  <section>
+    <h2>Built-in components</h2>
+    <table class="list">
+      <thead><tr><th>Name</th><th>Id</th><th>Category</th><th class="num">Pins</th><th></th></tr></thead>
+      <tbody>
+      {{range .Builtin}}
+      <tr><td>{{.Name}}</td><td><code>{{.ID}}</code></td><td>{{.Category}}</td><td class="num">{{len .Pins}}</td>
+        <td class="actions"><a class="btn ghost small" href="/components/new?from={{.ID}}">Copy as custom</a>
+        <a class="btn ghost small" href="/api/v1/library/{{.ID}}/export" download>Export JSON</a></td></tr>
+      {{end}}
+      </tbody>
+    </table>
+  </section>
+</main>
+</body></html>
+{{end}}
+
+{{define "component-form"}}{{template "head" .}}
+<body class="page">
+<header class="topbar">{{template "topbar" .}}<span class="sep">/</span><a href="/components">Component library</a><span class="sep">/</span>
+  <h1 class="ws-name">{{if .Editing}}Edit {{.Def.Name}}{{else}}New component type{{end}}</h1></header>
+<main class="wide">
+<form id="ctype-form" class="ctype" hx-post="/components/save" hx-target="#form-errors" hx-swap="innerHTML">
+  <input type="hidden" name="editing" value="{{if .Editing}}{{.Def.ID}}{{end}}">
+  <input type="hidden" name="return" value="{{.Return}}">
+  <div class="ctype-grid">
+    <section class="stack">
+      <div class="row">
+        <label>Name <input name="name" value="{{.Def.Name}}" required maxlength="80" placeholder="BME280 breakout"></label>
+        <label>Id <input name="id" value="{{.Def.ID}}" required pattern="[a-z0-9][a-z0-9\-]*" maxlength="64" placeholder="bme280-breakout" {{if .Editing}}readonly{{end}}></label>
+      </div>
+      <div class="row">
+        <label>Category <input name="category" value="{{.Def.Category}}" required list="categories" placeholder="sensor"></label>
+        <label>Designator prefix <input name="prefix" value="{{.Def.Prefix}}" required pattern="[A-Z]{1,4}" maxlength="4" placeholder="U"></label>
+        <label>Body color <input name="color" type="color" value="{{if .Def.Color}}{{.Def.Color}}{{else}}#334155{{end}}"></label>
+      </div>
+      <datalist id="categories">{{range .Categories}}<option value="{{.}}">{{end}}</datalist>
+      <label>Tags <input name="tags" value="{{join .Def.Tags ", "}}" placeholder="temperature, humidity, i2c"></label>
+      <label>Description <textarea name="description" rows="2">{{.Def.Description}}</textarea></label>
+      <div class="row">
+        <label>Width <input name="width" value="{{if .Def.Width}}{{.Def.Width}}{{end}}" inputmode="numeric" placeholder="auto"></label>
+        <label>Height <input name="height" value="{{if .Def.Height}}{{.Def.Height}}{{end}}" inputmode="numeric" placeholder="auto"></label>
+      </div>
+
+      <h3>Pins <span class="muted small">leave offset empty to space pins automatically (every 20 units)</span></h3>
+      <table class="edit-table" id="pin-table">
+        <thead><tr><th>Id</th><th>Label</th><th>Side</th><th>Offset</th><th>Role</th><th>Capabilities</th><th>Volts</th><th>Req.</th><th>Internal net</th><th></th></tr></thead>
+        <tbody>{{range .Def.Pins}}{{template "pin-row" (pinRow . $.Roles)}}{{end}}</tbody>
+      </table>
+      <button class="btn ghost small" type="button" hx-get="/components/pin-row" hx-target="#pin-table tbody" hx-swap="beforeend">+ Add pin</button>
+      <p class="muted small">Capabilities (comma separated): {{join .Caps ", "}}</p>
+
+      <h3>Properties</h3>
+      <table class="edit-table" id="prop-table">
+        <thead><tr><th>Key</th><th>Label</th><th>Type</th><th>Default</th><th>Unit</th><th>Options (enum)</th><th></th></tr></thead>
+        <tbody>{{range .Def.Props}}{{template "prop-row" .}}{{end}}</tbody>
+      </table>
+      <button class="btn ghost small" type="button" hx-get="/components/prop-row" hx-target="#prop-table tbody" hx-swap="beforeend">+ Add property</button>
+    </section>
+    <aside class="preview-col">
+      <h3>Preview</h3>
+      <div id="preview" class="preview" hx-post="/components/preview" hx-target="this" hx-swap="innerHTML" hx-trigger="load, input delay:300ms from:#ctype-form, change from:#ctype-form, htmx:afterSwap from:#pin-table, refresh" hx-include="#ctype-form">{{.Preview}}</div>
+      <div id="form-errors" role="alert"></div>
+      <div class="row">
+        <button class="btn primary" type="submit">{{if .Editing}}Save changes{{else}}Create component{{end}}</button>
+        <a class="btn ghost" href="{{if .Return}}{{.Return}}{{else}}/components{{end}}">Cancel</a>
+      </div>
+    </aside>
+  </div>
+</form>
+</main>
+</body></html>
+{{end}}
+
+{{define "pin-row"}}
+<tr>
+  <td><input name="pin_id" value="{{.Pin.ID}}" required maxlength="32" size="7"></td>
+  <td><input name="pin_label" value="{{.Pin.Label}}" maxlength="40" size="9"></td>
+  <td><select name="pin_side">{{range $s := sides}}<option value="{{$s.V}}" {{if eq $s.V $.Pin.Side}}selected{{end}}>{{$s.L}}</option>{{end}}</select></td>
+  <td><input name="pin_offset" value="{{if .Pin.Offset}}{{.Pin.Offset}}{{end}}" inputmode="numeric" size="4" placeholder="auto"></td>
+  <td><select name="pin_role">{{range .Roles}}<option {{if eq . $.Pin.Role}}selected{{end}}>{{.}}</option>{{end}}</select></td>
+  <td><input name="pin_caps" value="{{join .Pin.Caps ", "}}" size="12"></td>
+  <td><input name="pin_voltage" value="{{if .Pin.Voltage}}{{.Pin.Voltage}}{{end}}" inputmode="decimal" size="3"></td>
+  <td><select name="pin_required"><option value="">no</option><option value="1" {{if .Pin.Required}}selected{{end}}>yes</option></select></td>
+  <td><input name="pin_net" value="{{.Pin.InternalNet}}" size="5"></td>
+  <td><button class="btn ghost small rm-row" type="button" onclick="this.closest('tr').remove(); htmx.trigger('#preview', 'refresh')" title="Remove">✕</button></td>
+</tr>
+{{end}}
+
+{{define "prop-row"}}
+<tr>
+  <td><input name="prop_key" value="{{.Key}}" required maxlength="32" size="8"></td>
+  <td><input name="prop_label" value="{{.Label}}" maxlength="40" size="10"></td>
+  <td><select name="prop_type">{{range $t := propTypes}}<option {{if eq $t $.Type}}selected{{end}}>{{$t}}</option>{{end}}</select></td>
+  <td><input name="prop_default" value="{{.Default}}" maxlength="64" size="7"></td>
+  <td><input name="prop_unit" value="{{.Unit}}" maxlength="8" size="3"></td>
+  <td><input name="prop_options" value="{{join .Options ", "}}" size="12"></td>
+  <td><button class="btn ghost small rm-row" type="button" onclick="this.closest('tr').remove(); htmx.trigger('#preview', 'refresh')" title="Remove">✕</button></td>
+</tr>
+{{end}}

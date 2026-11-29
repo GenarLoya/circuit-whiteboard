@@ -1,0 +1,30 @@
+{{define "head"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} · Circuit Whiteboard</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/app.css?v={{.AssetVersion}}">
+<script src="/static/vendor/htmx.min.js?v={{.AssetVersion}}"></script>
+<script src="/static/common.js?v={{.AssetVersion}}"></script>
+</head>
+{{end}}
+
+{{define "topbar"}}
+<a class="brand" href="/" title="All workspaces">
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span>Circuit Whiteboard</span>
+</a>
+{{end}}
+
+{{define "notfound"}}{{template "head" .}}
+<body class="page">
+<header class="topbar">{{template "topbar" .}}</header>
+<main class="narrow">
+  <h1>Workspace not found</h1>
+  <p class="muted">The link <code>{{.Path}}</code> does not point to an existing workspace. It may have been deleted.</p>
+  <p><a class="btn" href="/">See all workspaces</a></p>
+</main>
+</body></html>
+{{end}}

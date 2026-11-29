@@ -1,0 +1,68 @@
+{
+  "id": "relay-module-5v",
+  "name": "5V relay module",
+  "category": "actuator",
+  "tags": [
+    "relay",
+    "switch",
+    "module"
+  ],
+  "description": "Single-channel 5 V relay module with optocoupler. IN is active-low on most modules. COM/NO/NC is the switched side.",
+  "prefix": "K",
+  "width": 100,
+  "height": 120,
+  "color": "#1e3a8a",
+  "pins": [
+    {
+      "id": "VCC",
+      "label": "VCC",
+      "side": "l",
+      "offset": 20,
+      "role": "power-in",
+      "voltage": 5,
+      "required": true
+    },
+    {
+      "id": "GND",
+      "label": "GND",
+      "side": "l",
+      "offset": 40,
+      "role": "ground",
+      "required": true
+    },
+    {
+      "id": "IN",
+      "label": "IN",
+      "side": "l",
+      "offset": 60,
+      "role": "digital-in",
+      "caps": [
+        "signal"
+      ],
+      "required": true,
+      "tolerant5v": true
+    },
+    {
+      "id": "COM",
+      "label": "COM",
+      "side": "r",
+      "offset": 30,
+      "role": "passive"
+    },
+    {
+      "id": "NO",
+      "label": "NO",
+      "side": "r",
+      "offset": 60,
+      "role": "passive"
+    },
+    {
+      "id": "NC",
+      "label": "NC",
+      "side": "r",
+      "offset": 90,
+      "role": "passive"
+    }
+  ],
+  "builtin": true
+}

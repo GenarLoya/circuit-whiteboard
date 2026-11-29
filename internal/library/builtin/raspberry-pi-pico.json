@@ -1,0 +1,505 @@
+{
+  "id": "raspberry-pi-pico",
+  "name": "Raspberry Pi Pico",
+  "category": "microcontroller",
+  "tags": [
+    "rp2040",
+    "pico",
+    "raspberry"
+  ],
+  "description": "Raspberry Pi Pico (RP2040). 3.3 V logic, not 5 V tolerant. ADC on GP26-GP28.",
+  "prefix": "U",
+  "width": 160,
+  "height": 420,
+  "color": "#14532d",
+  "source": "Raspberry Pi Pico datasheet, pinout diagram",
+  "pins": [
+    {
+      "id": "GP0",
+      "label": "GP0",
+      "side": "l",
+      "offset": 20,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt",
+        "i2c-sda",
+        "spi-miso",
+        "uart-tx"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GP1",
+      "label": "GP1",
+      "side": "l",
+      "offset": 40,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt",
+        "i2c-scl",
+        "spi-cs",
+        "uart-rx"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GND1",
+      "label": "GND",
+      "side": "l",
+      "offset": 60,
+      "role": "ground",
+      "internalNet": "GND"
+    },
+    {
+      "id": "GP2",
+      "label": "GP2",
+      "side": "l",
+      "offset": 80,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt",
+        "i2c-sda",
+        "spi-sck"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GP3",
+      "label": "GP3",
+      "side": "l",
+      "offset": 100,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt",
+        "i2c-scl",
+        "spi-mosi"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GP4",
+      "label": "GP4",
+      "side": "l",
+      "offset": 120,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt",
+        "i2c-sda",
+        "spi-miso",
+        "uart-tx"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GP5",
+      "label": "GP5",
+      "side": "l",
+      "offset": 140,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt",
+        "i2c-scl",
+        "spi-cs",
+        "uart-rx"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GND2",
+      "label": "GND",
+      "side": "l",
+      "offset": 160,
+      "role": "ground",
+      "internalNet": "GND"
+    },
+    {
+      "id": "GP6",
+      "label": "GP6",
+      "side": "l",
+      "offset": 180,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt",
+        "i2c-sda",
+        "spi-sck"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GP7",
+      "label": "GP7",
+      "side": "l",
+      "offset": 200,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt",
+        "i2c-scl",
+        "spi-mosi"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GP8",
+      "label": "GP8",
+      "side": "l",
+      "offset": 220,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt",
+        "i2c-sda",
+        "spi-miso",
+        "uart-tx"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GP9",
+      "label": "GP9",
+      "side": "l",
+      "offset": 240,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt",
+        "i2c-scl",
+        "spi-cs",
+        "uart-rx"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GND3",
+      "label": "GND",
+      "side": "l",
+      "offset": 260,
+      "role": "ground",
+      "internalNet": "GND"
+    },
+    {
+      "id": "GP10",
+      "label": "GP10",
+      "side": "l",
+      "offset": 280,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt",
+        "i2c-sda",
+        "spi-sck"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GP11",
+      "label": "GP11",
+      "side": "l",
+      "offset": 300,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt",
+        "i2c-scl",
+        "spi-mosi"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GP12",
+      "label": "GP12",
+      "side": "l",
+      "offset": 320,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt",
+        "i2c-sda",
+        "spi-miso",
+        "uart-tx"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GP13",
+      "label": "GP13",
+      "side": "l",
+      "offset": 340,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt",
+        "i2c-scl",
+        "spi-cs",
+        "uart-rx"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GND4",
+      "label": "GND",
+      "side": "l",
+      "offset": 360,
+      "role": "ground",
+      "internalNet": "GND"
+    },
+    {
+      "id": "GP14",
+      "label": "GP14",
+      "side": "l",
+      "offset": 380,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt",
+        "i2c-sda",
+        "spi-sck"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GP15",
+      "label": "GP15",
+      "side": "l",
+      "offset": 400,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt",
+        "i2c-scl",
+        "spi-mosi"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "VBUS",
+      "label": "VBUS (USB 5V)",
+      "side": "r",
+      "offset": 20,
+      "role": "power-out",
+      "voltage": 5
+    },
+    {
+      "id": "VSYS",
+      "label": "VSYS",
+      "side": "r",
+      "offset": 40,
+      "role": "power-in"
+    },
+    {
+      "id": "GND5",
+      "label": "GND",
+      "side": "r",
+      "offset": 60,
+      "role": "ground",
+      "internalNet": "GND"
+    },
+    {
+      "id": "3V3_EN",
+      "label": "3V3_EN",
+      "side": "r",
+      "offset": 80,
+      "role": "control",
+      "voltage": 3.3
+    },
+    {
+      "id": "3V3",
+      "label": "3V3 (OUT)",
+      "side": "r",
+      "offset": 100,
+      "role": "power-out",
+      "voltage": 3.3
+    },
+    {
+      "id": "ADC_VREF",
+      "label": "ADC_VREF",
+      "side": "r",
+      "offset": 120,
+      "role": "analog-in",
+      "voltage": 3.3
+    },
+    {
+      "id": "GP28",
+      "label": "GP28 (ADC2)",
+      "side": "r",
+      "offset": 140,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt",
+        "adc",
+        "spi-miso"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "AGND",
+      "label": "AGND",
+      "side": "r",
+      "offset": 160,
+      "role": "ground",
+      "internalNet": "GND"
+    },
+    {
+      "id": "GP27",
+      "label": "GP27 (ADC1)",
+      "side": "r",
+      "offset": 180,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt",
+        "adc",
+        "i2c-scl",
+        "spi-mosi"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GP26",
+      "label": "GP26 (ADC0)",
+      "side": "r",
+      "offset": 200,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt",
+        "adc",
+        "i2c-sda",
+        "spi-sck"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "RUN",
+      "label": "RUN",
+      "side": "r",
+      "offset": 220,
+      "role": "control",
+      "voltage": 3.3
+    },
+    {
+      "id": "GP22",
+      "label": "GP22",
+      "side": "r",
+      "offset": 240,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt",
+        "spi-sck"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GND6",
+      "label": "GND",
+      "side": "r",
+      "offset": 260,
+      "role": "ground",
+      "internalNet": "GND"
+    },
+    {
+      "id": "GP21",
+      "label": "GP21",
+      "side": "r",
+      "offset": 280,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt",
+        "i2c-scl",
+        "spi-cs"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GP20",
+      "label": "GP20",
+      "side": "r",
+      "offset": 300,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt",
+        "i2c-sda",
+        "spi-miso"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GP19",
+      "label": "GP19",
+      "side": "r",
+      "offset": 320,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt",
+        "i2c-scl",
+        "spi-mosi"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GP18",
+      "label": "GP18",
+      "side": "r",
+      "offset": 340,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt",
+        "i2c-sda",
+        "spi-sck"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GND7",
+      "label": "GND",
+      "side": "r",
+      "offset": 360,
+      "role": "ground",
+      "internalNet": "GND"
+    },
+    {
+      "id": "GP17",
+      "label": "GP17",
+      "side": "r",
+      "offset": 380,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt",
+        "i2c-scl",
+        "spi-cs",
+        "uart-rx"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GP16",
+      "label": "GP16",
+      "side": "r",
+      "offset": 400,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "interrupt",
+        "i2c-sda",
+        "spi-miso",
+        "uart-tx"
+      ],
+      "voltage": 3.3
+    }
+  ],
+  "builtin": true
+}

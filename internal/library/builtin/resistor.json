@@ -1,0 +1,40 @@
+{
+  "id": "resistor",
+  "name": "Resistor",
+  "category": "passive",
+  "tags": [
+    "resistor",
+    "ohm"
+  ],
+  "description": "Two-terminal resistor (non-polarized).",
+  "prefix": "R",
+  "width": 80,
+  "height": 30,
+  "color": "#b45309",
+  "props": [
+    {
+      "key": "resistance",
+      "label": "Resistance",
+      "type": "string",
+      "default": "220Ω",
+      "unit": "Ω"
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "label": "1",
+      "side": "l",
+      "offset": 15,
+      "role": "passive"
+    },
+    {
+      "id": "2",
+      "label": "2",
+      "side": "r",
+      "offset": 15,
+      "role": "passive"
+    }
+  ],
+  "builtin": true
+}

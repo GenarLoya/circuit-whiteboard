@@ -1,0 +1,48 @@
+{
+  "id": "sg90-servo",
+  "name": "SG90 micro servo",
+  "category": "actuator",
+  "tags": [
+    "servo",
+    "motor",
+    "sg90"
+  ],
+  "description": "SG90 servo. Brown=GND, red=V+ (4.8-6 V), orange=signal (50 Hz PWM, 3.3 V logic works).",
+  "prefix": "M",
+  "width": 80,
+  "height": 80,
+  "color": "#1e40af",
+  "pins": [
+    {
+      "id": "GND",
+      "label": "GND (brown)",
+      "side": "l",
+      "offset": 20,
+      "role": "ground",
+      "required": true
+    },
+    {
+      "id": "V+",
+      "label": "V+ (red)",
+      "side": "l",
+      "offset": 40,
+      "role": "power-in",
+      "voltage": 5,
+      "required": true
+    },
+    {
+      "id": "SIG",
+      "label": "SIG (orange)",
+      "side": "l",
+      "offset": 60,
+      "role": "digital-in",
+      "caps": [
+        "signal",
+        "pwm"
+      ],
+      "required": true,
+      "tolerant5v": true
+    }
+  ],
+  "builtin": true
+}

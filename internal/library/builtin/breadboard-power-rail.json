@@ -1,0 +1,98 @@
+{
+  "id": "breadboard-power-rail",
+  "name": "Breadboard power rail",
+  "category": "power",
+  "tags": [
+    "breadboard",
+    "rail",
+    "bus"
+  ],
+  "description": "A breadboard + / − rail pair. All + holes are connected; all − holes are connected.",
+  "prefix": "BB",
+  "width": 200,
+  "height": 40,
+  "color": "#9ca3af",
+  "pins": [
+    {
+      "id": "P1",
+      "label": "+",
+      "side": "t",
+      "offset": 20,
+      "role": "passive",
+      "internalNet": "+"
+    },
+    {
+      "id": "P2",
+      "label": "+",
+      "side": "t",
+      "offset": 60,
+      "role": "passive",
+      "internalNet": "+"
+    },
+    {
+      "id": "P3",
+      "label": "+",
+      "side": "t",
+      "offset": 100,
+      "role": "passive",
+      "internalNet": "+"
+    },
+    {
+      "id": "P4",
+      "label": "+",
+      "side": "t",
+      "offset": 140,
+      "role": "passive",
+      "internalNet": "+"
+    },
+    {
+      "id": "P5",
+      "label": "+",
+      "side": "t",
+      "offset": 180,
+      "role": "passive",
+      "internalNet": "+"
+    },
+    {
+      "id": "N1",
+      "label": "−",
+      "side": "b",
+      "offset": 20,
+      "role": "passive",
+      "internalNet": "-"
+    },
+    {
+      "id": "N2",
+      "label": "−",
+      "side": "b",
+      "offset": 60,
+      "role": "passive",
+      "internalNet": "-"
+    },
+    {
+      "id": "N3",
+      "label": "−",
+      "side": "b",
+      "offset": 100,
+      "role": "passive",
+      "internalNet": "-"
+    },
+    {
+      "id": "N4",
+      "label": "−",
+      "side": "b",
+      "offset": 140,
+      "role": "passive",
+      "internalNet": "-"
+    },
+    {
+      "id": "N5",
+      "label": "−",
+      "side": "b",
+      "offset": 180,
+      "role": "passive",
+      "internalNet": "-"
+    }
+  ],
+  "builtin": true
+}

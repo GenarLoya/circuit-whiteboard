@@ -1,0 +1,41 @@
+# One-command start:  cp .env.example .env  (optional)  &&  docker compose up -d
+# Run exactly one replica per data volume: live updates and SQLite are per process.
+services:
+  circuitwb:
+    build:
+      context: .
+      args:
+        VERSION: ${CIRCUITWB_VERSION:-dev}
+    image: circuitwb:${CIRCUITWB_VERSION:-dev}
+    container_name: circuitwb
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Inside the container the service always listens on :8080 and stores data in /data,
+      # regardless of the CIRCUITWB_ADDR / CIRCUITWB_DATA_DIR values meant for local runs in .env.
+      CIRCUITWB_ADDR: ":8080"
+      CIRCUITWB_DATA_DIR: /data
+    ports:
+      # Published on localhost only: there is no authentication. To expose it on your LAN use
+      # "8080:8080", or put it behind a reverse proxy that adds authentication (see below).
+      - "127.0.0.1:${CIRCUITWB_HOST_PORT:-8080}:8080"
+    volumes:
+      - circuitwb-data:/data
+    stop_grace_period: 15s
+
+volumes:
+  circuitwb-data:
+
+# Reverse proxy example (Caddy, automatic HTTPS). Set CIRCUITWB_PUBLIC_URL=https://circuits.example.com in .env.
+#
+#   caddy:
+#     image: caddy:2
+#     restart: unless-stopped
+#     ports: ["80:80", "443:443"]
+#     command: caddy reverse-proxy --from circuits.example.com --to circuitwb:8080
+#     depends_on: [circuitwb]
+#
+# Caddy streams server-sent events without buffering. For nginx add:
+#   proxy_buffering off; proxy_read_timeout 1h; proxy_http_version 1.1;

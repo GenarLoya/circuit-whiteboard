@@ -1,0 +1,50 @@
+{
+  "id": "push-button",
+  "name": "Push button",
+  "category": "input",
+  "tags": [
+    "button",
+    "switch",
+    "tactile"
+  ],
+  "description": "4-pin tactile push button. 1a/1b are always connected, 2a/2b are always connected; pressing joins 1 and 2.",
+  "prefix": "SW",
+  "width": 60,
+  "height": 60,
+  "color": "#374151",
+  "pins": [
+    {
+      "id": "1a",
+      "label": "1a",
+      "side": "l",
+      "offset": 15,
+      "role": "passive",
+      "internalNet": "1"
+    },
+    {
+      "id": "1b",
+      "label": "1b",
+      "side": "r",
+      "offset": 15,
+      "role": "passive",
+      "internalNet": "1"
+    },
+    {
+      "id": "2a",
+      "label": "2a",
+      "side": "l",
+      "offset": 45,
+      "role": "passive",
+      "internalNet": "2"
+    },
+    {
+      "id": "2b",
+      "label": "2b",
+      "side": "r",
+      "offset": 45,
+      "role": "passive",
+      "internalNet": "2"
+    }
+  ],
+  "builtin": true
+}

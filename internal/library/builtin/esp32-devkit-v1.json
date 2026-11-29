@@ -1,0 +1,405 @@
+{
+  "id": "esp32-devkit-v1",
+  "name": "ESP32 DevKit V1",
+  "category": "microcontroller",
+  "tags": [
+    "esp32",
+    "wifi",
+    "bluetooth",
+    "espressif",
+    "doit"
+  ],
+  "description": "DOIT ESP32 DevKit V1, 30-pin. 3.3 V logic, GPIOs are not 5 V tolerant. GPIO34-39 are input-only. GPIO0/2/5/12/15 are strapping pins.",
+  "prefix": "U",
+  "width": 160,
+  "height": 320,
+  "color": "#1f2937",
+  "source": "DOIT ESP32 DevKit V1 (30 pin) pinout; ESP32 datasheet v4",
+  "pins": [
+    {
+      "id": "EN",
+      "label": "EN",
+      "side": "l",
+      "offset": 20,
+      "role": "control",
+      "voltage": 3.3
+    },
+    {
+      "id": "GPIO36",
+      "label": "GPIO36 (VP)",
+      "side": "l",
+      "offset": 40,
+      "role": "digital-in",
+      "caps": [
+        "adc",
+        "input-only",
+        "interrupt"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GPIO39",
+      "label": "GPIO39 (VN)",
+      "side": "l",
+      "offset": 60,
+      "role": "digital-in",
+      "caps": [
+        "adc",
+        "input-only",
+        "interrupt"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GPIO34",
+      "label": "GPIO34",
+      "side": "l",
+      "offset": 80,
+      "role": "digital-in",
+      "caps": [
+        "adc",
+        "input-only",
+        "interrupt"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GPIO35",
+      "label": "GPIO35",
+      "side": "l",
+      "offset": 100,
+      "role": "digital-in",
+      "caps": [
+        "adc",
+        "input-only",
+        "interrupt"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GPIO32",
+      "label": "GPIO32",
+      "side": "l",
+      "offset": 120,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "adc",
+        "touch",
+        "interrupt"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GPIO33",
+      "label": "GPIO33",
+      "side": "l",
+      "offset": 140,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "adc",
+        "touch",
+        "interrupt"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GPIO25",
+      "label": "GPIO25",
+      "side": "l",
+      "offset": 160,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "adc",
+        "dac",
+        "interrupt"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GPIO26",
+      "label": "GPIO26",
+      "side": "l",
+      "offset": 180,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "adc",
+        "dac",
+        "interrupt"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GPIO27",
+      "label": "GPIO27",
+      "side": "l",
+      "offset": 200,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "adc",
+        "touch",
+        "interrupt"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GPIO14",
+      "label": "GPIO14",
+      "side": "l",
+      "offset": 220,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "adc",
+        "touch",
+        "spi-sck",
+        "interrupt"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GPIO12",
+      "label": "GPIO12",
+      "side": "l",
+      "offset": 240,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "adc",
+        "touch",
+        "spi-miso",
+        "strapping",
+        "interrupt"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GPIO13",
+      "label": "GPIO13",
+      "side": "l",
+      "offset": 260,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "adc",
+        "touch",
+        "spi-mosi",
+        "interrupt"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GND1",
+      "label": "GND",
+      "side": "l",
+      "offset": 280,
+      "role": "ground",
+      "internalNet": "GND"
+    },
+    {
+      "id": "VIN",
+      "label": "VIN (5V)",
+      "side": "l",
+      "offset": 300,
+      "role": "power-in",
+      "voltage": 5
+    },
+    {
+      "id": "GPIO23",
+      "label": "GPIO23",
+      "side": "r",
+      "offset": 20,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "spi-mosi",
+        "interrupt"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GPIO22",
+      "label": "GPIO22",
+      "side": "r",
+      "offset": 40,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "i2c-scl",
+        "interrupt"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GPIO1",
+      "label": "GPIO1 (TX0)",
+      "side": "r",
+      "offset": 60,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "uart-tx",
+        "interrupt"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GPIO3",
+      "label": "GPIO3 (RX0)",
+      "side": "r",
+      "offset": 80,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "uart-rx",
+        "interrupt"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GPIO21",
+      "label": "GPIO21",
+      "side": "r",
+      "offset": 100,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "i2c-sda",
+        "interrupt"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GPIO19",
+      "label": "GPIO19",
+      "side": "r",
+      "offset": 120,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "spi-miso",
+        "interrupt"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GPIO18",
+      "label": "GPIO18",
+      "side": "r",
+      "offset": 140,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "spi-sck",
+        "interrupt"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GPIO5",
+      "label": "GPIO5",
+      "side": "r",
+      "offset": 160,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "spi-cs",
+        "strapping",
+        "interrupt"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GPIO17",
+      "label": "GPIO17 (TX2)",
+      "side": "r",
+      "offset": 180,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "uart-tx",
+        "interrupt"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GPIO16",
+      "label": "GPIO16 (RX2)",
+      "side": "r",
+      "offset": 200,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "uart-rx",
+        "interrupt"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GPIO4",
+      "label": "GPIO4",
+      "side": "r",
+      "offset": 220,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "adc",
+        "touch",
+        "interrupt"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GPIO2",
+      "label": "GPIO2 (LED)",
+      "side": "r",
+      "offset": 240,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "adc",
+        "touch",
+        "strapping",
+        "interrupt"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GPIO15",
+      "label": "GPIO15",
+      "side": "r",
+      "offset": 260,
+      "role": "digital-io",
+      "caps": [
+        "pwm",
+        "adc",
+        "touch",
+        "spi-cs",
+        "strapping",
+        "interrupt"
+      ],
+      "voltage": 3.3
+    },
+    {
+      "id": "GND2",
+      "label": "GND",
+      "side": "r",
+      "offset": 280,
+      "role": "ground",
+      "internalNet": "GND"
+    },
+    {
+      "id": "3V3",
+      "label": "3V3",
+      "side": "r",
+      "offset": 300,
+      "role": "power-out",
+      "voltage": 3.3
+    }
+  ],
+  "builtin": true
+}

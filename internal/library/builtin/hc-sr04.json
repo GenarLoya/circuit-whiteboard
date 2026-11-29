@@ -1,0 +1,58 @@
+{
+  "id": "hc-sr04",
+  "name": "HC-SR04 ultrasonic distance",
+  "category": "sensor",
+  "tags": [
+    "ultrasonic",
+    "distance",
+    "sonar",
+    "hcsr04"
+  ],
+  "description": "HC-SR04. 5 V supply; ECHO outputs 5 V, use a divider before a 3.3 V input.",
+  "prefix": "U",
+  "width": 100,
+  "height": 100,
+  "color": "#0369a1",
+  "pins": [
+    {
+      "id": "VCC",
+      "label": "VCC",
+      "side": "l",
+      "offset": 20,
+      "role": "power-in",
+      "voltage": 5,
+      "required": true
+    },
+    {
+      "id": "TRIG",
+      "label": "TRIG",
+      "side": "l",
+      "offset": 40,
+      "role": "digital-in",
+      "caps": [
+        "signal"
+      ],
+      "tolerant5v": true
+    },
+    {
+      "id": "ECHO",
+      "label": "ECHO",
+      "side": "l",
+      "offset": 60,
+      "role": "digital-out",
+      "caps": [
+        "signal"
+      ],
+      "voltage": 5
+    },
+    {
+      "id": "GND",
+      "label": "GND",
+      "side": "l",
+      "offset": 80,
+      "role": "ground",
+      "required": true
+    }
+  ],
+  "builtin": true
+}

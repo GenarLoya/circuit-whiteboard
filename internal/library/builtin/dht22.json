@@ -1,0 +1,54 @@
+{
+  "id": "dht22",
+  "name": "DHT22 temperature & humidity",
+  "category": "sensor",
+  "tags": [
+    "dht22",
+    "am2302",
+    "temperature",
+    "humidity",
+    "temp"
+  ],
+  "description": "DHT22/AM2302. 3.3-6 V supply. DATA needs a 10kΩ pull-up to VCC (built in on most breakout modules).",
+  "prefix": "U",
+  "width": 80,
+  "height": 100,
+  "color": "#0369a1",
+  "pins": [
+    {
+      "id": "VCC",
+      "label": "VCC",
+      "side": "l",
+      "offset": 20,
+      "role": "power-in",
+      "required": true
+    },
+    {
+      "id": "DATA",
+      "label": "DATA",
+      "side": "l",
+      "offset": 40,
+      "role": "digital-io",
+      "caps": [
+        "signal"
+      ],
+      "required": true
+    },
+    {
+      "id": "NC",
+      "label": "NC",
+      "side": "l",
+      "offset": 60,
+      "role": "nc"
+    },
+    {
+      "id": "GND",
+      "label": "GND",
+      "side": "l",
+      "offset": 80,
+      "role": "ground",
+      "required": true
+    }
+  ],
+  "builtin": true
+}

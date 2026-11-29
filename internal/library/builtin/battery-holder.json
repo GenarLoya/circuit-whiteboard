@@ -1,0 +1,48 @@
+{
+  "id": "battery-holder",
+  "name": "Battery holder",
+  "category": "power",
+  "tags": [
+    "battery",
+    "aa",
+    "lipo",
+    "power"
+  ],
+  "description": "Battery pack. Set the voltage property to match the cells.",
+  "prefix": "BT",
+  "width": 80,
+  "height": 60,
+  "color": "#374151",
+  "props": [
+    {
+      "key": "voltage",
+      "label": "Voltage",
+      "type": "enum",
+      "default": "2xAA 3V",
+      "options": [
+        "2xAA 3V",
+        "3xAA 4.5V",
+        "4xAA 6V",
+        "Li-ion 3.7V",
+        "9V"
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "id": "+",
+      "label": "+",
+      "side": "r",
+      "offset": 20,
+      "role": "power-out"
+    },
+    {
+      "id": "-",
+      "label": "−",
+      "side": "r",
+      "offset": 40,
+      "role": "ground"
+    }
+  ],
+  "builtin": true
+}

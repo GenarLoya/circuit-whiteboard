@@ -1,0 +1,55 @@
+{
+  "id": "led",
+  "name": "LED",
+  "category": "output",
+  "tags": [
+    "led",
+    "light",
+    "diode"
+  ],
+  "description": "Light-emitting diode. Needs a series resistor. Anode (+, long leg) to the positive side.",
+  "prefix": "D",
+  "width": 60,
+  "height": 40,
+  "color": "#dc2626",
+  "props": [
+    {
+      "key": "color",
+      "label": "Color",
+      "type": "enum",
+      "default": "red",
+      "options": [
+        "red",
+        "green",
+        "blue",
+        "yellow",
+        "white"
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "id": "A",
+      "label": "anode (+)",
+      "side": "l",
+      "offset": 20,
+      "role": "passive",
+      "caps": [
+        "anode"
+      ],
+      "required": true
+    },
+    {
+      "id": "K",
+      "label": "cathode (−)",
+      "side": "r",
+      "offset": 20,
+      "role": "passive",
+      "caps": [
+        "cathode"
+      ],
+      "required": true
+    }
+  ],
+  "builtin": true
+}

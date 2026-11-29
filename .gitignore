@@ -1,0 +1,10 @@
+# local development data (SQLite database)
+/.data/
+# local configuration (copy from .env.example)
+.env
+# binaries
+/circuitwb
+/bin/
+*.exe
+*.test
+*.out

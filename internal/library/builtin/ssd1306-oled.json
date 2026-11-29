@@ -1,0 +1,56 @@
+{
+  "id": "ssd1306-oled",
+  "name": "SSD1306 OLED 128x64 (I2C)",
+  "category": "display",
+  "tags": [
+    "oled",
+    "display",
+    "screen",
+    "ssd1306",
+    "i2c"
+  ],
+  "description": "0.96\" SSD1306 OLED, I2C address 0x3C. 3.3-5 V supply.",
+  "prefix": "U",
+  "width": 100,
+  "height": 100,
+  "color": "#111827",
+  "pins": [
+    {
+      "id": "GND",
+      "label": "GND",
+      "side": "l",
+      "offset": 20,
+      "role": "ground",
+      "required": true
+    },
+    {
+      "id": "VCC",
+      "label": "VCC",
+      "side": "l",
+      "offset": 40,
+      "role": "power-in",
+      "required": true
+    },
+    {
+      "id": "SCL",
+      "label": "SCL",
+      "side": "l",
+      "offset": 60,
+      "role": "digital-in",
+      "caps": [
+        "i2c-scl"
+      ]
+    },
+    {
+      "id": "SDA",
+      "label": "SDA",
+      "side": "l",
+      "offset": 80,
+      "role": "digital-io",
+      "caps": [
+        "i2c-sda"
+      ]
+    }
+  ],
+  "builtin": true
+}

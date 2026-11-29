@@ -1,0 +1,49 @@
+{{define "home"}}{{template "head" .}}
+<body class="page">
+<header class="topbar">{{template "topbar" .}}
+  <span class="grow"></span>
+  <a class="btn ghost" href="/components">Component library</a>
+</header>
+<main class="narrow">
+  <section class="hero">
+    <h1>Workspaces</h1>
+    <p class="muted">Each workspace is a shared blueprint. Open one, place parts and wire them — or give its link to an AI agent connected over MCP and watch it build the circuit live.</p>
+    <form class="create" hx-post="/workspaces" hx-target="#create-error" hx-swap="innerHTML">
+      <input name="name" placeholder="New workspace name, e.g. Plant watering" required maxlength="120" autocomplete="off" aria-label="Workspace name">
+      <button class="btn primary" type="submit">New workspace</button>
+    </form>
+    <div id="create-error" class="error-text" role="alert"></div>
+  </section>
+  <section id="workspace-list" hx-get="/fragments/workspaces" hx-trigger="every 15s" hx-swap="innerHTML">
+    {{template "workspace-list" .}}
+  </section>
+  <p class="muted small">MCP endpoint for agents: <code>{{.MCPURL}}</code></p>
+</main>
+</body></html>
+{{end}}
+
+{{define "workspace-list"}}
+{{if .Workspaces}}
+<table class="list">
+  <thead><tr><th>Name</th><th class="num">Parts</th><th class="num">Wires</th><th class="num">Revision</th><th>Last update</th><th></th></tr></thead>
+  <tbody>
+  {{range .Workspaces}}
+  <tr>
+    <td><a class="ws-link" href="/whiteboard/{{.ID}}">{{.Name}}</a>{{if .Description}}<div class="muted small">{{.Description}}</div>{{end}}</td>
+    <td class="num">{{.Components}}</td>
+    <td class="num">{{.Wires}}</td>
+    <td class="num">{{.Revision}}</td>
+    <td><time datetime="{{.UpdatedAt.Format "2006-01-02T15:04:05Z07:00"}}" class="reltime">{{.UpdatedAt.Format "2006-01-02 15:04"}}</time></td>
+    <td class="actions">
+      <button class="btn ghost small" type="button" data-copy="{{$.BaseURL}}/whiteboard/{{.ID}}" title="Copy share link">Copy link</button>
+      <button class="btn danger small" hx-delete="/workspaces/{{.ID}}" hx-target="closest tr" hx-swap="outerHTML"
+        hx-confirm="Delete workspace “{{.Name}}” and its history? Its share link will stop working.">Delete</button>
+    </td>
+  </tr>
+  {{end}}
+  </tbody>
+</table>
+{{else}}
+<div class="empty">No workspaces yet. Create one above.</div>
+{{end}}
+{{end}}
