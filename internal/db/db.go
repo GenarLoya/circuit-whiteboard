@@ -5,12 +5,17 @@ package db
 import (
 	"context"
 	"database/sql"
+	"embed"
 	"errors"
 	"fmt"
+	"io/fs"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"syscall"
 
+	"github.com/pressly/goose/v3"
+	"github.com/pressly/goose/v3/database"
 	_ "modernc.org/sqlite" // registers the "sqlite" driver
 )
 
@@ -66,7 +71,7 @@ func OpenFile(ctx context.Context, path string) (*DB, error) {
 		return nil, fmt.Errorf("open database %s: %w", path, err)
 	}
 	d := &DB{DB: sqldb}
-	if err := d.migrate(ctx); err != nil {
+	if err := d.migrate(ctx, migrationsFS); err != nil {
 		sqldb.Close()
 		return nil, err
 	}
@@ -84,93 +89,115 @@ func (d *DB) Close() error {
 	return err
 }
 
-// migrations are applied in order; index+1 is the schema version.
-var migrations = []string{
-	`CREATE TABLE workspaces (
-		id          TEXT PRIMARY KEY,
-		name        TEXT NOT NULL,
-		description TEXT NOT NULL DEFAULT '',
-		revision    INTEGER NOT NULL DEFAULT 0,
-		created_at  TEXT NOT NULL,
-		updated_at  TEXT NOT NULL
-	);
-	CREATE TABLE instances (
-		workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
-		id           TEXT NOT NULL,
-		type_id      TEXT NOT NULL,
-		designator   TEXT NOT NULL,
-		x            REAL NOT NULL,
-		y            REAL NOT NULL,
-		rotation     INTEGER NOT NULL DEFAULT 0,
-		props        TEXT NOT NULL DEFAULT '{}',
-		last_rev     INTEGER NOT NULL,
-		PRIMARY KEY (workspace_id, id)
-	);
-	CREATE INDEX instances_type ON instances(type_id);
-	CREATE TABLE wires (
-		workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
-		id           TEXT NOT NULL,
-		a_instance   TEXT NOT NULL,
-		a_pin        TEXT NOT NULL,
-		b_instance   TEXT NOT NULL,
-		b_pin        TEXT NOT NULL,
-		color        TEXT NOT NULL DEFAULT '',
-		label        TEXT NOT NULL DEFAULT '',
-		waypoints    TEXT NOT NULL DEFAULT '[]',
-		last_rev     INTEGER NOT NULL,
-		PRIMARY KEY (workspace_id, id)
-	);
-	CREATE TABLE component_types (
-		id          TEXT PRIMARY KEY,
-		definition  TEXT NOT NULL,
-		created_at  TEXT NOT NULL,
-		updated_at  TEXT NOT NULL
-	);
-	CREATE TABLE operations (
-		workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
-		revision     INTEGER NOT NULL,
-		actor_name   TEXT NOT NULL,
-		actor_kind   TEXT NOT NULL,
-		at           TEXT NOT NULL,
-		changes      TEXT NOT NULL,
-		PRIMARY KEY (workspace_id, revision)
-	);`,
+//go:embed migrations/*.sql
+var embedded embed.FS
+
+// migrationsFS holds the schema migrations, one goose SQL file per version.
+var migrationsFS = mustSub(embedded, "migrations")
+
+func mustSub(fsys fs.FS, dir string) fs.FS {
+	sub, err := fs.Sub(fsys, dir)
+	if err != nil {
+		panic(err)
+	}
+	return sub
 }
 
-func (d *DB) migrate(ctx context.Context) error {
-	if _, err := d.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL)`); err != nil {
+const (
+	gooseTable  = "goose_db_version"
+	legacyTable = "schema_version"
+)
+
+// migrate brings the database to the newest migration in fsys. It adopts
+// databases created by the pre-goose runner, refuses a database newer than
+// fsys, and applies each pending migration in its own transaction.
+func (d *DB) migrate(ctx context.Context, fsys fs.FS) error {
+	if err := d.adoptLegacy(ctx); err != nil {
 		return fmt.Errorf("migrate: %w", err)
 	}
-	var v int
-	err := d.QueryRowContext(ctx, `SELECT version FROM schema_version`).Scan(&v)
-	if errors.Is(err, sql.ErrNoRows) {
-		if _, err := d.ExecContext(ctx, `INSERT INTO schema_version (version) VALUES (0)`); err != nil {
-			return fmt.Errorf("migrate: %w", err)
+	p, err := goose.NewProvider(goose.DialectSQLite3, d.DB, fsys,
+		goose.WithDisableGlobalRegistry(true),
+	)
+	if err != nil {
+		return fmt.Errorf("migrate: %w", err)
+	}
+	current, target, err := p.GetVersions(ctx)
+	if err != nil {
+		return fmt.Errorf("migrate: %w", err)
+	}
+	if current > target {
+		return fmt.Errorf("database schema version %d is newer than this binary supports (%d)", current, target)
+	}
+	results, err := p.Up(ctx)
+	for _, r := range results {
+		slog.Default().InfoContext(ctx, "applied migration",
+			"version", r.Source.Version, "file", filepath.Base(r.Source.Path), "duration", r.Duration.String())
+	}
+	if err != nil {
+		var pe *goose.PartialError
+		if errors.As(err, &pe) {
+			for _, r := range pe.Applied {
+				slog.Default().InfoContext(ctx, "applied migration",
+					"version", r.Source.Version, "file", filepath.Base(r.Source.Path), "duration", r.Duration.String())
+			}
+			return fmt.Errorf("migration %d: %w", pe.Failed.Source.Version, pe.Err)
 		}
-	} else if err != nil {
 		return fmt.Errorf("migrate: %w", err)
 	}
-	if v > len(migrations) {
-		return fmt.Errorf("database schema version %d is newer than this binary supports (%d)", v, len(migrations))
+	return nil
+}
+
+// adoptLegacy converts a database written by the pre-goose runner, which kept
+// its version in a one-row schema_version table, into one goose recognises.
+// Only version 1 was ever shipped by that runner.
+func (d *DB) adoptLegacy(ctx context.Context) error {
+	hasLegacy, err := d.tableExists(ctx, legacyTable)
+	if err != nil || !hasLegacy {
+		return err
 	}
-	for i := v; i < len(migrations); i++ {
-		tx, err := d.BeginTx(ctx, nil)
+	hasGoose, err := d.tableExists(ctx, gooseTable)
+	if err != nil {
+		return err
+	}
+	tx, err := d.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if !hasGoose {
+		// A pre-goose binary started on an adopted database leaves an empty or
+		// version-0 schema_version behind; only a real legacy database is adopted.
+		var v int
+		if err := tx.QueryRowContext(ctx, `SELECT version FROM `+legacyTable).Scan(&v); err != nil {
+			return fmt.Errorf("read legacy schema version: %w", err)
+		}
+		if v != 1 {
+			return fmt.Errorf("legacy schema version %d is not supported (expected 1)", v)
+		}
+		store, err := database.NewStore(database.DialectSQLite3, gooseTable)
 		if err != nil {
 			return err
 		}
-		if _, err := tx.ExecContext(ctx, migrations[i]); err != nil {
-			tx.Rollback()
-			return fmt.Errorf("migration %d: %w", i+1, err)
-		}
-		if _, err := tx.ExecContext(ctx, `UPDATE schema_version SET version = ?`, i+1); err != nil {
-			tx.Rollback()
+		if err := store.CreateVersionTable(ctx, tx); err != nil {
 			return err
 		}
-		if err := tx.Commit(); err != nil {
-			return err
+		for _, v := range []int64{0, 1} {
+			if err := store.Insert(ctx, tx, database.InsertRequest{Version: v}); err != nil {
+				return err
+			}
 		}
+		slog.Default().InfoContext(ctx, "adopted legacy database schema", "version", 1)
 	}
-	return nil
+	if _, err := tx.ExecContext(ctx, `DROP TABLE `+legacyTable); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func (d *DB) tableExists(ctx context.Context, name string) (bool, error) {
+	var n int
+	err := d.QueryRowContext(ctx, `SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = ?`, name).Scan(&n)
+	return n > 0, err
 }
 
 // Ready checks that the database answers queries.
