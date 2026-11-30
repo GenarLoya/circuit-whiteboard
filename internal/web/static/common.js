@@ -46,6 +46,46 @@
     }
   };
 
+  // ---------- theme: System / Light / Dark (per browser) ----------
+  // The early script in <head> applies a stored choice before first paint.
+  // "system" = no data-theme attribute, so the CSS media query decides.
+  const darkMQ = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  let themeChoice = (function () {
+    const t = store("cw-theme");
+    return t === "light" || t === "dark" ? t : "system";
+  })();
+  CW.themeChoice = () => themeChoice;
+  // the variant actually shown: "light" or "dark"
+  CW.theme = function () {
+    if (themeChoice !== "system") return themeChoice;
+    return darkMQ && darkMQ.matches ? "dark" : "light";
+  };
+  function syncToggles() {
+    document.querySelectorAll("[data-theme-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeChoice === themeChoice)));
+  }
+  function themeChanged() { document.dispatchEvent(new CustomEvent("cw:theme", { detail: { theme: CW.theme(), choice: themeChoice } })); }
+  CW.setTheme = function (choice) {
+    themeChoice = choice === "light" || choice === "dark" ? choice : "system";
+    if (themeChoice === "system") {
+      delete document.documentElement.dataset.theme;
+      try { localStorage.removeItem("cw-theme"); } catch (e) { /* storage blocked: applies to this page only */ }
+    } else {
+      document.documentElement.dataset.theme = themeChoice;
+      store("cw-theme", themeChoice);
+    }
+    syncToggles();
+    themeChanged();
+  };
+  if (darkMQ) {
+    const onSys = () => { if (themeChoice === "system") themeChanged(); };
+    if (darkMQ.addEventListener) darkMQ.addEventListener("change", onSys); else if (darkMQ.addListener) darkMQ.addListener(onSys);
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-theme-choice]");
+    if (b) CW.setTheme(b.dataset.themeChoice);
+  });
+  document.addEventListener("DOMContentLoaded", syncToggles);
+
   document.addEventListener("htmx:configRequest", (e) => {
     Object.assign(e.detail.headers, CW.headers());
   });
@@ -81,4 +121,27 @@
   }
   document.addEventListener("DOMContentLoaded", () => relTimes());
   document.addEventListener("htmx:afterSwap", (e) => relTimes(e.target));
+
+  // ---------- component editor preview: hand-drawn body ----------
+  // The server renders an exact transparent rect.body with data-sketch-id and
+  // data-color; draw the same seeded sketch the canvas uses underneath it.
+  const SVGNS = "http://www.w3.org/2000/svg";
+  function sketchPreviews(root) {
+    if (!window.CWSketch || !CWSketch.ready) return;
+    (root || document).querySelectorAll("svg.symbol-preview rect.body[data-sketch-id]").forEach((r) => {
+      const prev = r.previousElementSibling;
+      if (prev && prev.classList.contains("sketch")) prev.remove();
+      const sk = CWSketch.body(r.dataset.sketchId, +r.getAttribute("width"), +r.getAttribute("height"), r.dataset.color);
+      const g = document.createElementNS(SVGNS, "g");
+      g.setAttribute("class", "sketch");
+      const mk = (cls, d, attrs) => { const p = document.createElementNS(SVGNS, "path"); p.setAttribute("class", cls); p.setAttribute("d", d); for (const k in attrs) p.setAttribute(k, attrs[k]); g.appendChild(p); };
+      mk("fill", sk.fill, { fill: sk.fillColor });
+      for (const d of sk.stroke) mk("stroke", d, { stroke: sk.strokeColor });
+      r.parentNode.insertBefore(g, r);
+    });
+  }
+  CW.sketchPreviews = sketchPreviews;
+  document.addEventListener("DOMContentLoaded", () => sketchPreviews());
+  document.addEventListener("htmx:afterSwap", (e) => sketchPreviews(e.target));
+  document.addEventListener("cw:theme", () => sketchPreviews());
 })();

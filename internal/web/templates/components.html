@@ -1,7 +1,7 @@
 {{define "components"}}{{template "head" .}}
 <body class="page">
 <header class="topbar">{{template "topbar" .}}<span class="sep">/</span><h1 class="ws-name">Component library</h1>
-  <span class="grow"></span><a class="btn primary" href="/components/new">+ New component type</a></header>
+  <span class="grow"></span><a class="btn primary" href="/components/new">+ New component type</a>{{template "theme-toggle"}}</header>
 <main class="narrow">
   <section>
     <h2>Custom components</h2>
@@ -54,7 +54,7 @@
 {{define "component-form"}}{{template "head" .}}
 <body class="page">
 <header class="topbar">{{template "topbar" .}}<span class="sep">/</span><a href="/components">Component library</a><span class="sep">/</span>
-  <h1 class="ws-name">{{if .Editing}}Edit {{.Def.Name}}{{else}}New component type{{end}}</h1></header>
+  <h1 class="ws-name">{{if .Editing}}Edit {{.Def.Name}}{{else}}New component type{{end}}</h1><span class="grow"></span>{{template "theme-toggle"}}</header>
 <main class="wide">
 <form id="ctype-form" class="ctype" hx-post="/components/save" hx-target="#form-errors" hx-swap="innerHTML">
   <input type="hidden" name="editing" value="{{if .Editing}}{{.Def.ID}}{{end}}">

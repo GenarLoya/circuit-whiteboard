@@ -1,6 +1,6 @@
 # Circuit Whiteboard
 
-A shared, real-time blueprint for microcontroller circuits that **you and your AI agent edit together**.
+A shared, real-time whiteboard for microcontroller circuits that **you and your AI agent edit together**, drawn in a hand-sketched style.
 
 - **You draw, the agent codes.** Place an ESP32, sensors and LEDs in the browser, wire them, then hand the whiteboard link to your agent. Over MCP it reads the netlist (exactly which GPIO goes to which part) and writes firmware with the right pins.
 - **The agent models, you wire.** Ask your agent to design a circuit. It appears live in your browser, laid out readably, with a step-by-step wiring guide and electrical checks (shorts, 5 V into 3.3 V pins, missing connections).
@@ -40,6 +40,9 @@ In a workspace, click **Share with agent** to copy the link, the MCP URL and exa
 | Keys | <kbd>R</kbd> rotate · <kbd>Del</kbd> delete · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplicate · <kbd>Esc</kbd> cancel |
 | Panels | **Netlist** (microcontroller pin map), **Wiring** (build steps), **Warnings** (electrical checks) |
 | Hover a pin | See its role, capabilities (PWM, ADC, I²C…) and net |
+| Theme | **System / Light / Dark** in the top bar. It follows your operating system until you pick one, and is remembered in that browser |
+
+Parts and wires are drawn with hand-sketched strokes that stay the same between reloads, while pins and wire ends stay exact. Colors are adjusted on screen so every wire stays visible on light and dark paper (a black wire shows light gray in the dark theme); the stored colors never change. The handwritten font (Patrick Hand, SIL Open Font License) and the sketch library (rough.js, MIT) are bundled, so the app works offline.
 
 Edits from anyone, human or agent, appear for everyone at once. Changes made by others flash on the canvas and show who made them, and the top bar lists who is connected.
 

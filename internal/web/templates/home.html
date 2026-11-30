@@ -3,11 +3,12 @@
 <header class="topbar">{{template "topbar" .}}
   <span class="grow"></span>
   <a class="btn ghost" href="/components">Component library</a>
+  {{template "theme-toggle"}}
 </header>
 <main class="narrow">
   <section class="hero">
     <h1>Workspaces</h1>
-    <p class="muted">Each workspace is a shared blueprint. Open one, place parts and wire them — or give its link to an AI agent connected over MCP and watch it build the circuit live.</p>
+    <p class="muted">Each workspace is a shared whiteboard. Open one, place parts and wire them — or give its link to an AI agent connected over MCP and watch it build the circuit live.</p>
     <form class="create" hx-post="/workspaces" hx-target="#create-error" hx-swap="innerHTML">
       <input name="name" placeholder="New workspace name, e.g. Plant watering" required maxlength="120" autocomplete="off" aria-label="Workspace name">
       <button class="btn primary" type="submit">New workspace</button>

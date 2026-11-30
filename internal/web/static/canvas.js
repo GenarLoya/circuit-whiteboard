@@ -114,7 +114,13 @@
     const rot = c.rotation || 0;
     const [bw, bh] = size(t, rot);
     g.setAttribute("transform", `translate(${c.x + bw / 2} ${c.y + bh / 2}) rotate(${rot}) translate(${-t.width / 2} ${-t.height / 2})`);
-    el("rect", { class: "body", width: t.width, height: t.height, rx: 6, fill: t.color || "#334155" }, g);
+    // hand-drawn body (seeded by id, so it never jitters) under an exact,
+    // transparent rect that stays the hit and selection target
+    const sk = CWSketch.body(c.id, t.width, t.height, t.color || "#64748b");
+    const sg = el("g", { class: "sketch" }, g);
+    el("path", { class: "fill", d: sk.fill, fill: sk.fillColor }, sg);
+    for (const d of sk.stroke) el("path", { class: "stroke", d, stroke: sk.strokeColor }, sg);
+    el("rect", { class: "body", width: t.width, height: t.height }, g);
     const title = el("text", { class: "title", x: t.width / 2, y: -8, "text-anchor": "middle" }, g);
     title.textContent = c.designator + " ";
     const ts = el("tspan", { class: "type" }, title);
@@ -360,8 +366,11 @@
     const pts = routePoints(pinPos(ca, w.a.pin), pinPos(cb, w.b.pin), w.waypoints, w.id);
     routed.set(w.id, pts);
     const d = pathD(pts);
+    // exact path for hit testing; hand-drawn stroke (exact vertices) for display
     el("path", { class: "wire-hit", d }, g);
-    el("path", { class: "wire", d, stroke: wireColor(w) }, g);
+    const sd = CWSketch.polyline(w.id, pts);
+    el("path", { class: "wire-halo", d: sd }, g);
+    el("path", { class: "wire", d: sd, stroke: CWSketch.displayColor(wireColor(w), "wire") }, g);
     for (const p of w.waypoints || []) el("circle", { class: "waypoint", cx: p.x, cy: p.y, r: 2.5 }, g);
     if (w.label) {
       const m = pts[Math.floor(pts.length / 2)];
@@ -509,7 +518,7 @@
     t.textContent = text;
     const w = t.getComputedTextLength ? t.getComputedTextLength() + 12 : 100;
     const r = el("rect", { width: w, height: 18, rx: 9 }, null);
-    if (!agent) r.style.fill = "var(--accent)";
+    if (!agent) { r.style.fill = "var(--accent-soft)"; r.style.stroke = "var(--accent)"; }
     g.insertBefore(r, t);
     setTimeout(() => g.remove(), 4000);
   }
@@ -593,7 +602,8 @@
       const c = [...S.comps.values()].find((x) => x.designator === des);
       if (!c) continue;
       const p = pinPos(c, pin);
-      el("circle", { class: "warn-mark", cx: p.x, cy: p.y, r: 9 }, gOverlay);
+      const mg = el("g", { class: "warn-mark" }, gOverlay);
+      for (const d of CWSketch.ellipse(ref, p.x, p.y, 20, 18)) el("path", { d }, mg);
     }
   }
 
@@ -984,6 +994,11 @@
       // otherwise EventSource reconnects by itself with Last-Event-ID
     };
   }
+
+  // ---------- theme ----------
+  // display colors depend on the light/dark variant: redraw on a change
+  // (the toggle, or the system scheme while "System" is chosen)
+  document.addEventListener("cw:theme", () => { if (S.types.size) renderAll(); });
 
   // ---------- boot ----------
   applyView();

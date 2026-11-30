@@ -3,11 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var t=localStorage.getItem("cw-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>{{.Title}} · Circuit Whiteboard</title>
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/app.css?v={{.AssetVersion}}">
 <script src="/static/vendor/htmx.min.js?v={{.AssetVersion}}"></script>
 <script src="/static/common.js?v={{.AssetVersion}}"></script>
+<script src="/static/vendor/rough.min.js?v={{.AssetVersion}}"></script>
+<script src="/static/sketch.js?v={{.AssetVersion}}"></script>
 </head>
 {{end}}
 
@@ -18,9 +21,17 @@
 </a>
 {{end}}
 
+{{define "theme-toggle"}}
+<div class="theme-toggle" role="group" aria-label="Theme">
+  <button type="button" data-theme-choice="system" aria-pressed="true" title="Follow the system setting">System</button>
+  <button type="button" data-theme-choice="light" aria-pressed="false" title="Light theme">Light</button>
+  <button type="button" data-theme-choice="dark" aria-pressed="false" title="Dark theme">Dark</button>
+</div>
+{{end}}
+
 {{define "notfound"}}{{template "head" .}}
 <body class="page">
-<header class="topbar">{{template "topbar" .}}</header>
+<header class="topbar">{{template "topbar" .}}<span class="grow"></span>{{template "theme-toggle"}}</header>
 <main class="narrow">
   <h1>Workspace not found</h1>
   <p class="muted">The link <code>{{.Path}}</code> does not point to an existing workspace. It may have been deleted.</p>
