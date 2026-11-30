@@ -39,13 +39,20 @@ Logs are JSON lines on stdout (`docker compose logs -f`).
 
 - **Data:** everything lives in the `/data` volume: workspaces, full change history and custom components. It survives restarts and container re-creation.
 - **Host directory instead of a named volume:** if you bind-mount a host directory, make it writable by uid 65532 (`sudo chown 65532 ./data`) or run with `--user $(id -u)`.
-- **Backup** while the server is running:
+- **Backup** while the server is running. `--volumes-from circuitwb` uses whichever volume the `circuitwb` container has mounted. With Compose that is `circuit-whitheboard_circuitwb-data` (Compose prefixes the project name), not `circuitwb-data`:
   ```sh
-  docker run --rm -v circuitwb-data:/data -v "$PWD":/backup alpine \
+  docker run --rm --volumes-from circuitwb -v "$PWD":/backup alpine \
     sh -c 'apk add -q sqlite && sqlite3 /data/circuitwb.db ".backup /backup/circuitwb-$(date +%F).db"'
   ```
-- **Upgrade:** `git pull && docker compose up -d --build`. Schema migrations run at startup.
-- **Rollback:** start the previous image tag on the same volume.
+- **Upgrade:** take a backup (above), then `git pull && docker compose up -d --build`. Schema migrations run at startup, before `/readyz` reports ready. If a migration fails, the container exits and logs the failing version, and the database stays at the last version that succeeded.
+- **Rollback:** start the previous image tag on the same volume. An image older than the database it finds refuses to start ("database schema version N is newer than this binary supports"). In that case, restore the backup taken before the upgrade, with the container stopped but not removed:
+  ```sh
+  docker stop circuitwb
+  docker run --rm --volumes-from circuitwb -v "$PWD":/backup alpine \
+    sh -c 'rm -f /data/circuitwb.db-wal /data/circuitwb.db-shm && cp /backup/circuitwb-YYYY-MM-DD.db /data/circuitwb.db && chown 65532:65532 /data/circuitwb.db'
+  ```
+  Then start the previous image tag on the same volume.
+- **Upgrading from a release before goose migrations:** the first start converts the database's version tracking to goose's `goose_db_version` table and logs `adopted legacy database schema`. Releases before that change can't use the converted database: they exit at startup ("table workspaces already exists") without losing data, and a later release starts normally on it again. To go back to one of them, restore the backup taken before the upgrade.
 - **One replica only:** live updates and SQLite are per process. A second container on the same volume refuses to start ("data directory is in use").
 
 ## Shutdown

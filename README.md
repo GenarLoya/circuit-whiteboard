@@ -77,6 +77,24 @@ Layout:
 - `internal/web`: htmx pages and `static/canvas.js`
 - `internal/mcpserver`: the MCP server
 - `internal/library`: the component catalog
+- `internal/db`: SQLite, the data-directory lock and schema migrations
+
+### Adding a migration
+
+Schema changes are [goose](https://github.com/pressly/goose) SQL files in `internal/db/migrations/`, embedded in the binary and applied automatically on startup, each in its own transaction.
+
+1. Create the next numbered file, `internal/db/migrations/00002_add_wire_notes.sql`: five digits, one more than the newest file. (If you have the `goose` CLI installed, `goose -dir internal/db/migrations create -s add_wire_notes sql` does the same.)
+2. Write the change under `-- +goose Up` and how to undo it under `-- +goose Down`:
+   ```sql
+   -- +goose Up
+   ALTER TABLE wires ADD COLUMN notes TEXT NOT NULL DEFAULT '';
+
+   -- +goose Down
+   ALTER TABLE wires DROP COLUMN notes;
+   ```
+3. Run `go test ./...` and start the server: the logs show the migration being applied.
+
+Never edit or renumber a migration that has shipped. Databases already deployed have recorded it as applied and won't run it again, so a fix goes in a new file.
 
 The design and specs are in `openspec/`.
 
