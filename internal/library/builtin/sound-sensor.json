@@ -1,0 +1,48 @@
+{
+  "id": "sound-sensor",
+  "name": "Sound sensor module",
+  "category": "sensor",
+  "tags": [
+    "sound",
+    "microphone",
+    "mic",
+    "noise",
+    "keyestudio",
+    "ks5011"
+  ],
+  "description": "Microphone module with an analog output. Louder sound gives a larger signal. Read it from an ADC pin.",
+  "prefix": "U",
+  "width": 100,
+  "height": 80,
+  "color": "#0369a1",
+  "pins": [
+    {
+      "id": "OUT",
+      "label": "OUT (S)",
+      "side": "l",
+      "offset": 20,
+      "role": "analog-out",
+      "caps": [
+        "signal"
+      ],
+      "required": true
+    },
+    {
+      "id": "VCC",
+      "label": "VCC (V)",
+      "side": "l",
+      "offset": 40,
+      "role": "power-in",
+      "required": true
+    },
+    {
+      "id": "GND",
+      "label": "GND (G)",
+      "side": "l",
+      "offset": 60,
+      "role": "ground",
+      "required": true
+    }
+  ],
+  "builtin": true
+}

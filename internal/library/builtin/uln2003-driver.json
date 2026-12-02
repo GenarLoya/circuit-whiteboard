@@ -1,0 +1,124 @@
+{
+  "id": "uln2003-driver",
+  "name": "ULN2003 stepper driver board",
+  "category": "actuator",
+  "tags": [
+    "uln2003",
+    "stepper",
+    "driver",
+    "darlington",
+    "keyestudio",
+    "ks5011"
+  ],
+  "description": "ULN2003 Darlington driver board for the 28BYJ-48 stepper. IN1-IN4 come from the GPIOs. Power the motor side with 5 V. OUT1-OUT4 and V+ go to the motor connector.",
+  "prefix": "U",
+  "width": 120,
+  "height": 140,
+  "color": "#065f46",
+  "pins": [
+    {
+      "id": "IN1",
+      "label": "IN1",
+      "side": "l",
+      "offset": 20,
+      "role": "digital-in",
+      "caps": [
+        "signal"
+      ],
+      "required": true,
+      "tolerant5v": true
+    },
+    {
+      "id": "IN2",
+      "label": "IN2",
+      "side": "l",
+      "offset": 40,
+      "role": "digital-in",
+      "caps": [
+        "signal"
+      ],
+      "required": true,
+      "tolerant5v": true
+    },
+    {
+      "id": "IN3",
+      "label": "IN3",
+      "side": "l",
+      "offset": 60,
+      "role": "digital-in",
+      "caps": [
+        "signal"
+      ],
+      "required": true,
+      "tolerant5v": true
+    },
+    {
+      "id": "IN4",
+      "label": "IN4",
+      "side": "l",
+      "offset": 80,
+      "role": "digital-in",
+      "caps": [
+        "signal"
+      ],
+      "required": true,
+      "tolerant5v": true
+    },
+    {
+      "id": "VCC",
+      "label": "+ (5V)",
+      "side": "l",
+      "offset": 100,
+      "role": "power-in",
+      "voltage": 5,
+      "required": true,
+      "internalNet": "VCC"
+    },
+    {
+      "id": "GND",
+      "label": "−",
+      "side": "l",
+      "offset": 120,
+      "role": "ground",
+      "required": true
+    },
+    {
+      "id": "OUT1",
+      "label": "OUT1 (A)",
+      "side": "r",
+      "offset": 20,
+      "role": "passive"
+    },
+    {
+      "id": "OUT2",
+      "label": "OUT2 (B)",
+      "side": "r",
+      "offset": 40,
+      "role": "passive"
+    },
+    {
+      "id": "OUT3",
+      "label": "OUT3 (C)",
+      "side": "r",
+      "offset": 60,
+      "role": "passive"
+    },
+    {
+      "id": "OUT4",
+      "label": "OUT4 (D)",
+      "side": "r",
+      "offset": 80,
+      "role": "passive"
+    },
+    {
+      "id": "VM",
+      "label": "V+ (motor)",
+      "side": "r",
+      "offset": 100,
+      "role": "power-out",
+      "voltage": 5,
+      "internalNet": "VCC"
+    }
+  ],
+  "builtin": true
+}

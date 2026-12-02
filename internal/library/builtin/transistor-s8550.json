@@ -1,0 +1,46 @@
+{
+  "id": "transistor-s8550",
+  "name": "PNP transistor (S8550)",
+  "category": "semiconductor",
+  "tags": [
+    "transistor",
+    "pnp",
+    "bjt",
+    "s8550",
+    "switch",
+    "keyestudio",
+    "ks5011"
+  ],
+  "description": "S8550 PNP transistor (TO-92), up to 500 mA. Emitter to the supply, load from the collector to GND, base through a ~1kΩ resistor (low = on). Pinout E-B-C with the flat face toward you.",
+  "prefix": "Q",
+  "width": 80,
+  "height": 60,
+  "color": "#111827",
+  "pins": [
+    {
+      "id": "B",
+      "label": "base",
+      "side": "l",
+      "offset": 20,
+      "role": "passive",
+      "required": true
+    },
+    {
+      "id": "C",
+      "label": "collector",
+      "side": "r",
+      "offset": 20,
+      "role": "passive",
+      "required": true
+    },
+    {
+      "id": "E",
+      "label": "emitter",
+      "side": "r",
+      "offset": 40,
+      "role": "passive",
+      "required": true
+    }
+  ],
+  "builtin": true
+}

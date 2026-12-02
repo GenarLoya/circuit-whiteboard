@@ -1,0 +1,118 @@
+{
+  "id": "seven-segment-4digit",
+  "name": "7-segment display (4 digits)",
+  "category": "display",
+  "tags": [
+    "7-segment",
+    "seven segment",
+    "digit",
+    "led display",
+    "multiplexed",
+    "keyestudio",
+    "ks5011"
+  ],
+  "description": "4-digit multiplexed 7-segment LED display. Segment pins are shared by all digits; D1-D4 select the digit. Put resistors on the segment lines.",
+  "prefix": "DS",
+  "width": 120,
+  "height": 180,
+  "color": "#991b1b",
+  "props": [
+    {
+      "key": "common",
+      "label": "Common pin",
+      "type": "enum",
+      "default": "common-cathode",
+      "options": [
+        "common-cathode",
+        "common-anode"
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "id": "a",
+      "label": "a",
+      "side": "l",
+      "offset": 20,
+      "role": "passive"
+    },
+    {
+      "id": "b",
+      "label": "b",
+      "side": "l",
+      "offset": 40,
+      "role": "passive"
+    },
+    {
+      "id": "c",
+      "label": "c",
+      "side": "l",
+      "offset": 60,
+      "role": "passive"
+    },
+    {
+      "id": "d",
+      "label": "d",
+      "side": "l",
+      "offset": 80,
+      "role": "passive"
+    },
+    {
+      "id": "e",
+      "label": "e",
+      "side": "l",
+      "offset": 100,
+      "role": "passive"
+    },
+    {
+      "id": "f",
+      "label": "f",
+      "side": "l",
+      "offset": 120,
+      "role": "passive"
+    },
+    {
+      "id": "g",
+      "label": "g",
+      "side": "l",
+      "offset": 140,
+      "role": "passive"
+    },
+    {
+      "id": "dp",
+      "label": "dp",
+      "side": "l",
+      "offset": 160,
+      "role": "passive"
+    },
+    {
+      "id": "D1",
+      "label": "D1",
+      "side": "r",
+      "offset": 20,
+      "role": "passive"
+    },
+    {
+      "id": "D2",
+      "label": "D2",
+      "side": "r",
+      "offset": 40,
+      "role": "passive"
+    },
+    {
+      "id": "D3",
+      "label": "D3",
+      "side": "r",
+      "offset": 60,
+      "role": "passive"
+    },
+    {
+      "id": "D4",
+      "label": "D4",
+      "side": "r",
+      "offset": 80,
+      "role": "passive"
+    }
+  ],
+  "builtin": true
+}

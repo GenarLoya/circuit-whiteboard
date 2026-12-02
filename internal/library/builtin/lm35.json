@@ -1,0 +1,48 @@
+{
+  "id": "lm35",
+  "name": "LM35 temperature sensor",
+  "category": "sensor",
+  "tags": [
+    "lm35",
+    "temperature",
+    "temp",
+    "analog",
+    "keyestudio",
+    "ks5011"
+  ],
+  "description": "LM35 analog temperature sensor (TO-92). 4-20 V supply. VOUT = 10 mV/°C. Read it from an ADC pin.",
+  "prefix": "U",
+  "width": 100,
+  "height": 80,
+  "color": "#0369a1",
+  "pins": [
+    {
+      "id": "VS",
+      "label": "+VS",
+      "side": "l",
+      "offset": 20,
+      "role": "power-in",
+      "required": true
+    },
+    {
+      "id": "VOUT",
+      "label": "VOUT",
+      "side": "l",
+      "offset": 40,
+      "role": "analog-out",
+      "caps": [
+        "signal"
+      ],
+      "required": true
+    },
+    {
+      "id": "GND",
+      "label": "GND",
+      "side": "l",
+      "offset": 60,
+      "role": "ground",
+      "required": true
+    }
+  ],
+  "builtin": true
+}

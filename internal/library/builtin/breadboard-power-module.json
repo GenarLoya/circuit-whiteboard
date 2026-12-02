@@ -1,0 +1,90 @@
+{
+  "id": "breadboard-power-module",
+  "name": "Breadboard power module",
+  "category": "power",
+  "tags": [
+    "power",
+    "breadboard",
+    "regulator",
+    "3.3v",
+    "5v",
+    "keyestudio",
+    "ks5011"
+  ],
+  "description": "Plug-in breadboard power module. Takes power at the input and feeds both breadboard rails. Each rail is jumper-selectable between 5 V and 3.3 V. All − pins are common ground.",
+  "prefix": "PS",
+  "width": 100,
+  "height": 100,
+  "color": "#374151",
+  "props": [
+    {
+      "key": "railA",
+      "label": "Rail A voltage",
+      "type": "enum",
+      "default": "5V",
+      "options": [
+        "5V",
+        "3.3V"
+      ]
+    },
+    {
+      "key": "railB",
+      "label": "Rail B voltage",
+      "type": "enum",
+      "default": "5V",
+      "options": [
+        "5V",
+        "3.3V"
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "id": "VIN",
+      "label": "VIN (+)",
+      "side": "l",
+      "offset": 20,
+      "role": "power-in",
+      "required": true
+    },
+    {
+      "id": "GNDIN",
+      "label": "VIN (−)",
+      "side": "l",
+      "offset": 40,
+      "role": "ground",
+      "internalNet": "GND"
+    },
+    {
+      "id": "A+",
+      "label": "rail A +",
+      "side": "r",
+      "offset": 20,
+      "role": "power-out"
+    },
+    {
+      "id": "A-",
+      "label": "rail A −",
+      "side": "r",
+      "offset": 40,
+      "role": "ground",
+      "internalNet": "GND"
+    },
+    {
+      "id": "B+",
+      "label": "rail B +",
+      "side": "r",
+      "offset": 60,
+      "role": "power-out"
+    },
+    {
+      "id": "B-",
+      "label": "rail B −",
+      "side": "r",
+      "offset": 80,
+      "role": "ground",
+      "internalNet": "GND"
+    }
+  ],
+  "builtin": true
+}

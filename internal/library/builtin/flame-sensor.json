@@ -1,0 +1,43 @@
+{
+  "id": "flame-sensor",
+  "name": "Flame sensor (IR photodiode)",
+  "category": "sensor",
+  "tags": [
+    "flame",
+    "fire",
+    "ir",
+    "photodiode",
+    "keyestudio",
+    "ks5011"
+  ],
+  "description": "Bare IR receiver diode that reacts to flame light. Use it reverse-biased with a series resistor (e.g. 10kΩ) as a divider into an ADC pin.",
+  "prefix": "D",
+  "width": 60,
+  "height": 40,
+  "color": "#111827",
+  "pins": [
+    {
+      "id": "A",
+      "label": "anode (+)",
+      "side": "l",
+      "offset": 20,
+      "role": "passive",
+      "caps": [
+        "anode"
+      ],
+      "required": true
+    },
+    {
+      "id": "K",
+      "label": "cathode (−)",
+      "side": "r",
+      "offset": 20,
+      "role": "passive",
+      "caps": [
+        "cathode"
+      ],
+      "required": true
+    }
+  ],
+  "builtin": true
+}

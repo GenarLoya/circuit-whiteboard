@@ -1,0 +1,46 @@
+{
+  "id": "transistor-s8050",
+  "name": "NPN transistor (S8050)",
+  "category": "semiconductor",
+  "tags": [
+    "transistor",
+    "npn",
+    "bjt",
+    "s8050",
+    "switch",
+    "keyestudio",
+    "ks5011"
+  ],
+  "description": "S8050 NPN transistor (TO-92), up to 500 mA. Emitter to GND, load on the collector, base through a ~1kΩ resistor from a GPIO. Pinout E-B-C with the flat face toward you.",
+  "prefix": "Q",
+  "width": 80,
+  "height": 60,
+  "color": "#111827",
+  "pins": [
+    {
+      "id": "B",
+      "label": "base",
+      "side": "l",
+      "offset": 20,
+      "role": "passive",
+      "required": true
+    },
+    {
+      "id": "C",
+      "label": "collector",
+      "side": "r",
+      "offset": 20,
+      "role": "passive",
+      "required": true
+    },
+    {
+      "id": "E",
+      "label": "emitter",
+      "side": "r",
+      "offset": 40,
+      "role": "passive",
+      "required": true
+    }
+  ],
+  "builtin": true
+}

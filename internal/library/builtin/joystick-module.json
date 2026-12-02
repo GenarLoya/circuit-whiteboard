@@ -1,0 +1,67 @@
+{
+  "id": "joystick-module",
+  "name": "Joystick module",
+  "category": "input",
+  "tags": [
+    "joystick",
+    "thumbstick",
+    "xy",
+    "analog",
+    "keyestudio",
+    "ks5011"
+  ],
+  "description": "2-axis analog joystick with a push switch. VRX/VRY output an analog voltage (go to ADC pins). SW pulls low when pressed (needs a pull-up).",
+  "prefix": "U",
+  "width": 100,
+  "height": 120,
+  "color": "#111827",
+  "pins": [
+    {
+      "id": "GND",
+      "label": "GND (G)",
+      "side": "l",
+      "offset": 20,
+      "role": "ground",
+      "required": true
+    },
+    {
+      "id": "VCC",
+      "label": "VCC (V)",
+      "side": "l",
+      "offset": 40,
+      "role": "power-in",
+      "required": true
+    },
+    {
+      "id": "VRX",
+      "label": "VRX",
+      "side": "l",
+      "offset": 60,
+      "role": "analog-out",
+      "caps": [
+        "signal"
+      ]
+    },
+    {
+      "id": "VRY",
+      "label": "VRY",
+      "side": "l",
+      "offset": 80,
+      "role": "analog-out",
+      "caps": [
+        "signal"
+      ]
+    },
+    {
+      "id": "SW",
+      "label": "SW",
+      "side": "l",
+      "offset": 100,
+      "role": "digital-out",
+      "caps": [
+        "signal"
+      ]
+    }
+  ],
+  "builtin": true
+}

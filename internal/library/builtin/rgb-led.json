@@ -1,0 +1,70 @@
+{
+  "id": "rgb-led",
+  "name": "RGB LED",
+  "category": "output",
+  "tags": [
+    "rgb",
+    "led",
+    "light",
+    "keyestudio",
+    "ks5011"
+  ],
+  "description": "4-leg RGB LED. Each color needs its own series resistor (e.g. 220Ω). COM goes to GND (common cathode) or to VCC (common anode); set the property to match the part.",
+  "prefix": "D",
+  "width": 100,
+  "height": 80,
+  "color": "#7c3aed",
+  "props": [
+    {
+      "key": "common",
+      "label": "Common pin",
+      "type": "enum",
+      "default": "common-cathode",
+      "options": [
+        "common-cathode",
+        "common-anode"
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "id": "R",
+      "label": "red",
+      "side": "l",
+      "offset": 20,
+      "role": "passive",
+      "caps": [
+        "signal"
+      ]
+    },
+    {
+      "id": "G",
+      "label": "green",
+      "side": "l",
+      "offset": 40,
+      "role": "passive",
+      "caps": [
+        "signal"
+      ]
+    },
+    {
+      "id": "B",
+      "label": "blue",
+      "side": "l",
+      "offset": 60,
+      "role": "passive",
+      "caps": [
+        "signal"
+      ]
+    },
+    {
+      "id": "COM",
+      "label": "common",
+      "side": "r",
+      "offset": 20,
+      "role": "passive",
+      "required": true
+    }
+  ],
+  "builtin": true
+}

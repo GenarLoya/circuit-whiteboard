@@ -1,0 +1,133 @@
+{
+  "id": "led-matrix-8x8",
+  "name": "8x8 LED dot matrix",
+  "category": "display",
+  "tags": [
+    "matrix",
+    "dot matrix",
+    "8x8",
+    "led display",
+    "keyestudio",
+    "ks5011"
+  ],
+  "description": "8x8 LED dot matrix (16 pins). Each LED sits between a row and a column line. Which side is anode depends on the part. Scan it by multiplexing, often through 74HC595s.",
+  "prefix": "DS",
+  "width": 120,
+  "height": 180,
+  "color": "#991b1b",
+  "pins": [
+    {
+      "id": "R1",
+      "label": "row 1",
+      "side": "l",
+      "offset": 20,
+      "role": "passive"
+    },
+    {
+      "id": "R2",
+      "label": "row 2",
+      "side": "l",
+      "offset": 40,
+      "role": "passive"
+    },
+    {
+      "id": "R3",
+      "label": "row 3",
+      "side": "l",
+      "offset": 60,
+      "role": "passive"
+    },
+    {
+      "id": "R4",
+      "label": "row 4",
+      "side": "l",
+      "offset": 80,
+      "role": "passive"
+    },
+    {
+      "id": "R5",
+      "label": "row 5",
+      "side": "l",
+      "offset": 100,
+      "role": "passive"
+    },
+    {
+      "id": "R6",
+      "label": "row 6",
+      "side": "l",
+      "offset": 120,
+      "role": "passive"
+    },
+    {
+      "id": "R7",
+      "label": "row 7",
+      "side": "l",
+      "offset": 140,
+      "role": "passive"
+    },
+    {
+      "id": "R8",
+      "label": "row 8",
+      "side": "l",
+      "offset": 160,
+      "role": "passive"
+    },
+    {
+      "id": "C1",
+      "label": "col 1",
+      "side": "r",
+      "offset": 20,
+      "role": "passive"
+    },
+    {
+      "id": "C2",
+      "label": "col 2",
+      "side": "r",
+      "offset": 40,
+      "role": "passive"
+    },
+    {
+      "id": "C3",
+      "label": "col 3",
+      "side": "r",
+      "offset": 60,
+      "role": "passive"
+    },
+    {
+      "id": "C4",
+      "label": "col 4",
+      "side": "r",
+      "offset": 80,
+      "role": "passive"
+    },
+    {
+      "id": "C5",
+      "label": "col 5",
+      "side": "r",
+      "offset": 100,
+      "role": "passive"
+    },
+    {
+      "id": "C6",
+      "label": "col 6",
+      "side": "r",
+      "offset": 120,
+      "role": "passive"
+    },
+    {
+      "id": "C7",
+      "label": "col 7",
+      "side": "r",
+      "offset": 140,
+      "role": "passive"
+    },
+    {
+      "id": "C8",
+      "label": "col 8",
+      "side": "r",
+      "offset": 160,
+      "role": "passive"
+    }
+  ],
+  "builtin": true
+}

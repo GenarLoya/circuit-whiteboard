@@ -195,7 +195,16 @@ func TestErrors(t *testing.T) {
 func TestLibraryEndpoints(t *testing.T) {
 	e := setup(t)
 	l := e.must(200, "GET", "/api/v1/library?q=temp", nil, nil)
-	if comps := l["components"].([]any); len(comps) != 1 || comps[0].(map[string]any)["id"] != "dht22" {
+	found := false
+	for _, c := range l["components"].([]any) {
+		if c.(map[string]any)["id"] == "dht22" {
+			found = true
+		}
+		if c.(map[string]any)["id"] == "led" {
+			t.Fatalf("search matched unrelated led: %v", l)
+		}
+	}
+	if !found {
 		t.Fatalf("search: %v", l)
 	}
 	def := map[string]any{"id": "bme280", "name": "BME280", "category": "sensor", "prefix": "U", "width": 80, "height": 100,

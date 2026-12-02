@@ -1,0 +1,35 @@
+{
+  "id": "photoresistor",
+  "name": "Photoresistor (LDR)",
+  "category": "sensor",
+  "tags": [
+    "ldr",
+    "light",
+    "photocell",
+    "light sensor",
+    "keyestudio",
+    "ks5011"
+  ],
+  "description": "Light-dependent resistor. Lower resistance in more light. Use in a voltage divider (e.g. with 10kΩ) into an ADC pin.",
+  "prefix": "LDR",
+  "width": 60,
+  "height": 40,
+  "color": "#b45309",
+  "pins": [
+    {
+      "id": "1",
+      "label": "1",
+      "side": "l",
+      "offset": 20,
+      "role": "passive"
+    },
+    {
+      "id": "2",
+      "label": "2",
+      "side": "r",
+      "offset": 20,
+      "role": "passive"
+    }
+  ],
+  "builtin": true
+}
