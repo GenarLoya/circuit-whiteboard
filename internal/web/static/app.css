@@ -190,8 +190,13 @@ body.editor { display: flex; flex-direction: column; overflow: hidden; }
 .comp .sketch, .sketch-sel, .wire-sketch { pointer-events: none; }
 .comp .sketch .fill { stroke: none; }
 .comp .sketch .stroke { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.comp .title { fill: var(--ink); font: 16px var(--hand); }
-.comp .title .type { fill: var(--ink-muted); }
+/* no text selection in the editor (panning and dragging used to select
+   labels); form fields stay editable and selectable */
+body.editor { -webkit-user-select: none; user-select: none; }
+body.editor :is(input, textarea, select, [contenteditable="true"]) { -webkit-user-select: text; user-select: text; }
+/* titles sit on a layer under wires and bodies, in muted ink */
+.comp-title { pointer-events: none; }
+.comp-title .title { fill: var(--ink-muted); font: 16px var(--hand); opacity: 0.6; }
 .comp .prop { fill: var(--ink-muted); font: 14px var(--hand); }
 .pin-label { fill: var(--ink); font: 9px var(--mono); pointer-events: none; }
 .pin { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; cursor: crosshair; }
