@@ -1,0 +1,37 @@
+{
+  "id": "dc-motor-130",
+  "name": "130 DC motor",
+  "category": "actuator",
+  "tags": [
+    "motor",
+    "dc motor",
+    "130",
+    "fan",
+    "keyestudio",
+    "ks5011"
+  ],
+  "description": "Small 130 brushed DC motor (3-6 V). Never drive it straight from a GPIO: use a transistor or driver with a flyback diode.",
+  "prefix": "M",
+  "width": 80,
+  "height": 40,
+  "color": "#6b7280",
+  "pins": [
+    {
+      "id": "+",
+      "label": "M+",
+      "side": "l",
+      "offset": 20,
+      "role": "passive",
+      "required": true
+    },
+    {
+      "id": "-",
+      "label": "M−",
+      "side": "r",
+      "offset": 20,
+      "role": "passive",
+      "required": true
+    }
+  ],
+  "builtin": true
+}

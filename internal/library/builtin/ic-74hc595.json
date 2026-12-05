@@ -1,0 +1,147 @@
+{
+  "id": "ic-74hc595",
+  "name": "74HC595 shift register",
+  "category": "ic",
+  "tags": [
+    "74hc595",
+    "shift register",
+    "sipo",
+    "595",
+    "keyestudio",
+    "ks5011"
+  ],
+  "description": "8-bit serial-in/parallel-out shift register (DIP-16). 2-6 V supply. Tie OE low and SRCLR high for normal use. QH' chains to the next SER.",
+  "prefix": "U",
+  "width": 120,
+  "height": 180,
+  "color": "#111827",
+  "pins": [
+    {
+      "id": "QB",
+      "label": "QB (1)",
+      "side": "l",
+      "offset": 20,
+      "role": "digital-out"
+    },
+    {
+      "id": "QC",
+      "label": "QC (2)",
+      "side": "l",
+      "offset": 40,
+      "role": "digital-out"
+    },
+    {
+      "id": "QD",
+      "label": "QD (3)",
+      "side": "l",
+      "offset": 60,
+      "role": "digital-out"
+    },
+    {
+      "id": "QE",
+      "label": "QE (4)",
+      "side": "l",
+      "offset": 80,
+      "role": "digital-out"
+    },
+    {
+      "id": "QF",
+      "label": "QF (5)",
+      "side": "l",
+      "offset": 100,
+      "role": "digital-out"
+    },
+    {
+      "id": "QG",
+      "label": "QG (6)",
+      "side": "l",
+      "offset": 120,
+      "role": "digital-out"
+    },
+    {
+      "id": "QH",
+      "label": "QH (7)",
+      "side": "l",
+      "offset": 140,
+      "role": "digital-out"
+    },
+    {
+      "id": "GND",
+      "label": "GND (8)",
+      "side": "l",
+      "offset": 160,
+      "role": "ground",
+      "required": true
+    },
+    {
+      "id": "VCC",
+      "label": "VCC (16)",
+      "side": "r",
+      "offset": 20,
+      "role": "power-in",
+      "required": true
+    },
+    {
+      "id": "QA",
+      "label": "QA (15)",
+      "side": "r",
+      "offset": 40,
+      "role": "digital-out"
+    },
+    {
+      "id": "SER",
+      "label": "SER (14)",
+      "side": "r",
+      "offset": 60,
+      "role": "digital-in",
+      "caps": [
+        "signal"
+      ],
+      "required": true
+    },
+    {
+      "id": "OE",
+      "label": "OE (13)",
+      "side": "r",
+      "offset": 80,
+      "role": "digital-in"
+    },
+    {
+      "id": "RCLK",
+      "label": "RCLK (12)",
+      "side": "r",
+      "offset": 100,
+      "role": "digital-in",
+      "caps": [
+        "signal"
+      ],
+      "required": true
+    },
+    {
+      "id": "SRCLK",
+      "label": "SRCLK (11)",
+      "side": "r",
+      "offset": 120,
+      "role": "digital-in",
+      "caps": [
+        "signal"
+      ],
+      "required": true
+    },
+    {
+      "id": "SRCLR",
+      "label": "SRCLR (10)",
+      "side": "r",
+      "offset": 140,
+      "role": "digital-in"
+    },
+    {
+      "id": "QHS",
+      "label": "QH' (9)",
+      "side": "r",
+      "offset": 160,
+      "role": "digital-out"
+    }
+  ],
+  "builtin": true
+}

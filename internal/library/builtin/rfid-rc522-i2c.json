@@ -1,0 +1,63 @@
+{
+  "id": "rfid-rc522-i2c",
+  "name": "RFID module (MFRC522, I2C)",
+  "category": "sensor",
+  "tags": [
+    "rfid",
+    "nfc",
+    "mfrc522",
+    "rc522",
+    "13.56mhz",
+    "i2c",
+    "keyestudio",
+    "ks5011"
+  ],
+  "description": "13.56 MHz RFID reader (MFRC522) on I2C (GND/VCC/SDA/SCL), as used by the Keyestudio kit. Reads the white card and key fob.",
+  "prefix": "U",
+  "width": 120,
+  "height": 100,
+  "color": "#1e40af",
+  "pins": [
+    {
+      "id": "GND",
+      "label": "GND (G)",
+      "side": "l",
+      "offset": 20,
+      "role": "ground",
+      "required": true
+    },
+    {
+      "id": "VCC",
+      "label": "VCC (V)",
+      "side": "l",
+      "offset": 40,
+      "role": "power-in",
+      "required": true
+    },
+    {
+      "id": "SDA",
+      "label": "SDA",
+      "side": "l",
+      "offset": 60,
+      "role": "digital-io",
+      "caps": [
+        "i2c-sda"
+      ],
+      "required": true,
+      "tolerant5v": true
+    },
+    {
+      "id": "SCL",
+      "label": "SCL",
+      "side": "l",
+      "offset": 80,
+      "role": "digital-in",
+      "caps": [
+        "i2c-scl"
+      ],
+      "required": true,
+      "tolerant5v": true
+    }
+  ],
+  "builtin": true
+}

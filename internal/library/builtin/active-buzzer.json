@@ -1,0 +1,42 @@
+{
+  "id": "active-buzzer",
+  "name": "Active buzzer",
+  "category": "output",
+  "tags": [
+    "buzzer",
+    "beeper",
+    "sound",
+    "keyestudio",
+    "ks5011"
+  ],
+  "description": "Active buzzer with a built-in oscillator: beeps when DC is applied. + (long leg) to the driving pin or transistor, − to GND.",
+  "prefix": "BZ",
+  "width": 60,
+  "height": 60,
+  "color": "#111827",
+  "pins": [
+    {
+      "id": "+",
+      "label": "+",
+      "side": "l",
+      "offset": 20,
+      "role": "passive",
+      "caps": [
+        "anode"
+      ],
+      "required": true
+    },
+    {
+      "id": "-",
+      "label": "−",
+      "side": "l",
+      "offset": 40,
+      "role": "passive",
+      "caps": [
+        "cathode"
+      ],
+      "required": true
+    }
+  ],
+  "builtin": true
+}

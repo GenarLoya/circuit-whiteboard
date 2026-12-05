@@ -1,0 +1,105 @@
+{
+  "id": "seven-segment-1digit",
+  "name": "7-segment display (1 digit)",
+  "category": "display",
+  "tags": [
+    "7-segment",
+    "seven segment",
+    "digit",
+    "led display",
+    "keyestudio",
+    "ks5011"
+  ],
+  "description": "Single-digit 7-segment LED display. Each segment needs a series resistor. The two COM pins are connected internally; set the common type to match the part.",
+  "prefix": "DS",
+  "width": 100,
+  "height": 180,
+  "color": "#991b1b",
+  "props": [
+    {
+      "key": "common",
+      "label": "Common pin",
+      "type": "enum",
+      "default": "common-cathode",
+      "options": [
+        "common-cathode",
+        "common-anode"
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "id": "a",
+      "label": "a",
+      "side": "l",
+      "offset": 20,
+      "role": "passive"
+    },
+    {
+      "id": "b",
+      "label": "b",
+      "side": "l",
+      "offset": 40,
+      "role": "passive"
+    },
+    {
+      "id": "c",
+      "label": "c",
+      "side": "l",
+      "offset": 60,
+      "role": "passive"
+    },
+    {
+      "id": "d",
+      "label": "d",
+      "side": "l",
+      "offset": 80,
+      "role": "passive"
+    },
+    {
+      "id": "e",
+      "label": "e",
+      "side": "l",
+      "offset": 100,
+      "role": "passive"
+    },
+    {
+      "id": "f",
+      "label": "f",
+      "side": "l",
+      "offset": 120,
+      "role": "passive"
+    },
+    {
+      "id": "g",
+      "label": "g",
+      "side": "l",
+      "offset": 140,
+      "role": "passive"
+    },
+    {
+      "id": "dp",
+      "label": "dp",
+      "side": "l",
+      "offset": 160,
+      "role": "passive"
+    },
+    {
+      "id": "COM1",
+      "label": "COM",
+      "side": "r",
+      "offset": 20,
+      "role": "passive",
+      "internalNet": "COM"
+    },
+    {
+      "id": "COM2",
+      "label": "COM",
+      "side": "r",
+      "offset": 40,
+      "role": "passive",
+      "internalNet": "COM"
+    }
+  ],
+  "builtin": true
+}

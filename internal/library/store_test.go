@@ -17,7 +17,13 @@ func TestBuiltinCatalog(t *testing.T) {
 	}
 	required := []string{"esp32-devkit-v1", "arduino-uno", "arduino-nano", "raspberry-pi-pico", "resistor",
 		"capacitor", "led", "push-button", "potentiometer", "dht22", "hc-sr04", "ssd1306-oled", "sg90-servo",
-		"relay-module-5v", "breadboard-power-rail", "usb-5v-supply", "battery-holder"}
+		"relay-module-5v", "breadboard-power-rail", "usb-5v-supply", "battery-holder",
+		// Keyestudio KS5011 kit parts.
+		"rgb-led", "active-buzzer", "passive-buzzer", "tilt-switch", "photoresistor", "flame-sensor", "ic-74hc595",
+		"seven-segment-1digit", "seven-segment-4digit", "led-matrix-8x8", "dht11", "lcd-128x32-i2c", "ir-receiver",
+		"keypad-4x4", "dc-motor-130", "uln2003-driver", "stepper-28byj48", "joystick-module", "sound-sensor",
+		"pir-sensor", "rfid-rc522-i2c", "lm35", "thermistor-10k", "breadboard-power-module", "transistor-s8050",
+		"transistor-s8550"}
 	for _, id := range required {
 		if _, ok := b[id]; !ok {
 			t.Errorf("missing built-in %s", id)
@@ -102,7 +108,7 @@ func TestSearch(t *testing.T) {
 	if !slices.Contains(ids, "dht22") || slices.Contains(ids, "resistor") {
 		t.Fatalf("search temp = %v", ids)
 	}
-	if len(s.List()) < 17 {
+	if len(s.List()) < 43 {
 		t.Fatal("list should include all built-ins")
 	}
 }

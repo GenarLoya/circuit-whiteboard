@@ -1,0 +1,43 @@
+{
+  "id": "passive-buzzer",
+  "name": "Passive buzzer",
+  "category": "output",
+  "tags": [
+    "buzzer",
+    "speaker",
+    "tone",
+    "sound",
+    "keyestudio",
+    "ks5011"
+  ],
+  "description": "Passive buzzer with no oscillator: drive it with a square wave (PWM/tone) to play notes.",
+  "prefix": "BZ",
+  "width": 60,
+  "height": 60,
+  "color": "#1f2937",
+  "pins": [
+    {
+      "id": "+",
+      "label": "+",
+      "side": "l",
+      "offset": 20,
+      "role": "passive",
+      "caps": [
+        "anode"
+      ],
+      "required": true
+    },
+    {
+      "id": "-",
+      "label": "−",
+      "side": "l",
+      "offset": 40,
+      "role": "passive",
+      "caps": [
+        "cathode"
+      ],
+      "required": true
+    }
+  ],
+  "builtin": true
+}

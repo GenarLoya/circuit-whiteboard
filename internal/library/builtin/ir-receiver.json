@@ -1,0 +1,49 @@
+{
+  "id": "ir-receiver",
+  "name": "IR receiver",
+  "category": "sensor",
+  "tags": [
+    "ir",
+    "infrared",
+    "remote",
+    "vs1838b",
+    "receiver",
+    "keyestudio",
+    "ks5011"
+  ],
+  "description": "38 kHz infrared receiver for the IR remote. OUT idles high and pulses low when it receives a signal. 3.3-5 V supply.",
+  "prefix": "U",
+  "width": 100,
+  "height": 80,
+  "color": "#111827",
+  "pins": [
+    {
+      "id": "OUT",
+      "label": "OUT (S)",
+      "side": "l",
+      "offset": 20,
+      "role": "digital-out",
+      "caps": [
+        "signal"
+      ],
+      "required": true
+    },
+    {
+      "id": "GND",
+      "label": "GND (G)",
+      "side": "l",
+      "offset": 40,
+      "role": "ground",
+      "required": true
+    },
+    {
+      "id": "VCC",
+      "label": "VCC (V)",
+      "side": "l",
+      "offset": 60,
+      "role": "power-in",
+      "required": true
+    }
+  ],
+  "builtin": true
+}

@@ -1,0 +1,48 @@
+{
+  "id": "pir-sensor",
+  "name": "PIR motion sensor",
+  "category": "sensor",
+  "tags": [
+    "pir",
+    "motion",
+    "presence",
+    "infrared",
+    "keyestudio",
+    "ks5011"
+  ],
+  "description": "Passive infrared motion sensor. OUT goes high while it detects motion.",
+  "prefix": "U",
+  "width": 100,
+  "height": 80,
+  "color": "#0369a1",
+  "pins": [
+    {
+      "id": "OUT",
+      "label": "OUT (S)",
+      "side": "l",
+      "offset": 20,
+      "role": "digital-out",
+      "caps": [
+        "signal"
+      ],
+      "required": true
+    },
+    {
+      "id": "VCC",
+      "label": "VCC (V)",
+      "side": "l",
+      "offset": 40,
+      "role": "power-in",
+      "required": true
+    },
+    {
+      "id": "GND",
+      "label": "GND (G)",
+      "side": "l",
+      "offset": 60,
+      "role": "ground",
+      "required": true
+    }
+  ],
+  "builtin": true
+}

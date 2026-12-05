@@ -1,0 +1,44 @@
+{
+  "id": "thermistor-10k",
+  "name": "Thermistor (NTC 10k)",
+  "category": "sensor",
+  "tags": [
+    "thermistor",
+    "ntc",
+    "temperature",
+    "temp",
+    "keyestudio",
+    "ks5011"
+  ],
+  "description": "NTC thermistor: resistance falls as temperature rises. Use in a voltage divider with a 10kΩ resistor into an ADC pin.",
+  "prefix": "RT",
+  "width": 60,
+  "height": 40,
+  "color": "#b45309",
+  "props": [
+    {
+      "key": "resistance",
+      "label": "Resistance @25°C",
+      "type": "string",
+      "default": "10kΩ",
+      "unit": "Ω"
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "label": "1",
+      "side": "l",
+      "offset": 20,
+      "role": "passive"
+    },
+    {
+      "id": "2",
+      "label": "2",
+      "side": "r",
+      "offset": 20,
+      "role": "passive"
+    }
+  ],
+  "builtin": true
+}

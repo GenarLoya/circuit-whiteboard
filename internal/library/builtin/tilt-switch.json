@@ -1,0 +1,35 @@
+{
+  "id": "tilt-switch",
+  "name": "Tilt switch",
+  "category": "input",
+  "tags": [
+    "tilt",
+    "ball switch",
+    "switch",
+    "vibration",
+    "keyestudio",
+    "ks5011"
+  ],
+  "description": "Ball tilt switch: the two legs connect when upright and open when tilted. Use with a pull-up/pull-down resistor like a button.",
+  "prefix": "SW",
+  "width": 60,
+  "height": 40,
+  "color": "#374151",
+  "pins": [
+    {
+      "id": "1",
+      "label": "1",
+      "side": "l",
+      "offset": 20,
+      "role": "passive"
+    },
+    {
+      "id": "2",
+      "label": "2",
+      "side": "r",
+      "offset": 20,
+      "role": "passive"
+    }
+  ],
+  "builtin": true
+}

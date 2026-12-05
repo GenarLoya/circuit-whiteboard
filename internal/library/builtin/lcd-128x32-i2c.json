@@ -1,0 +1,62 @@
+{
+  "id": "lcd-128x32-i2c",
+  "name": "LCD 128x32 dot-matrix (I2C)",
+  "category": "display",
+  "tags": [
+    "lcd",
+    "128x32",
+    "i2c",
+    "screen",
+    "display",
+    "keyestudio",
+    "ks5011"
+  ],
+  "description": "128x32 graphic LCD module on I2C (GND/VCC/SDA/SCL). Works with 3.3 V or 5 V logic.",
+  "prefix": "DS",
+  "width": 120,
+  "height": 100,
+  "color": "#1e3a8a",
+  "pins": [
+    {
+      "id": "GND",
+      "label": "GND (G)",
+      "side": "l",
+      "offset": 20,
+      "role": "ground",
+      "required": true
+    },
+    {
+      "id": "VCC",
+      "label": "VCC (V)",
+      "side": "l",
+      "offset": 40,
+      "role": "power-in",
+      "required": true
+    },
+    {
+      "id": "SDA",
+      "label": "SDA",
+      "side": "l",
+      "offset": 60,
+      "role": "digital-io",
+      "caps": [
+        "i2c-sda"
+      ],
+      "required": true,
+      "tolerant5v": true
+    },
+    {
+      "id": "SCL",
+      "label": "SCL",
+      "side": "l",
+      "offset": 80,
+      "role": "digital-in",
+      "caps": [
+        "i2c-scl"
+      ],
+      "required": true,
+      "tolerant5v": true
+    }
+  ],
+  "builtin": true
+}

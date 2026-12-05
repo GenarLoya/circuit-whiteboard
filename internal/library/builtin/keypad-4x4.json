@@ -1,0 +1,77 @@
+{
+  "id": "keypad-4x4",
+  "name": "4x4 membrane keypad",
+  "category": "input",
+  "tags": [
+    "keypad",
+    "keyboard",
+    "matrix",
+    "membrane",
+    "keyestudio",
+    "ks5011"
+  ],
+  "description": "16-key membrane keypad with 8 pins (4 rows, 4 columns). A key press joins its row and column. Scan it from 8 GPIOs.",
+  "prefix": "KP",
+  "width": 180,
+  "height": 40,
+  "color": "#374151",
+  "pins": [
+    {
+      "id": "R1",
+      "label": "R1",
+      "side": "b",
+      "offset": 20,
+      "role": "passive"
+    },
+    {
+      "id": "R2",
+      "label": "R2",
+      "side": "b",
+      "offset": 40,
+      "role": "passive"
+    },
+    {
+      "id": "R3",
+      "label": "R3",
+      "side": "b",
+      "offset": 60,
+      "role": "passive"
+    },
+    {
+      "id": "R4",
+      "label": "R4",
+      "side": "b",
+      "offset": 80,
+      "role": "passive"
+    },
+    {
+      "id": "C1",
+      "label": "C1",
+      "side": "b",
+      "offset": 100,
+      "role": "passive"
+    },
+    {
+      "id": "C2",
+      "label": "C2",
+      "side": "b",
+      "offset": 120,
+      "role": "passive"
+    },
+    {
+      "id": "C3",
+      "label": "C3",
+      "side": "b",
+      "offset": 140,
+      "role": "passive"
+    },
+    {
+      "id": "C4",
+      "label": "C4",
+      "side": "b",
+      "offset": 160,
+      "role": "passive"
+    }
+  ],
+  "builtin": true
+}

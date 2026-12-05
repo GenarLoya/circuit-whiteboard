@@ -1,0 +1,48 @@
+{
+  "id": "dht11",
+  "name": "DHT11 temperature & humidity module",
+  "category": "sensor",
+  "tags": [
+    "dht11",
+    "temperature",
+    "humidity",
+    "temp",
+    "keyestudio",
+    "ks5011"
+  ],
+  "description": "DHT11 module (G/V/S). 3.3-5 V supply. Single-wire DATA with the pull-up resistor on the module.",
+  "prefix": "U",
+  "width": 100,
+  "height": 80,
+  "color": "#0369a1",
+  "pins": [
+    {
+      "id": "VCC",
+      "label": "VCC (V)",
+      "side": "l",
+      "offset": 20,
+      "role": "power-in",
+      "required": true
+    },
+    {
+      "id": "DATA",
+      "label": "DATA (S)",
+      "side": "l",
+      "offset": 40,
+      "role": "digital-io",
+      "caps": [
+        "signal"
+      ],
+      "required": true
+    },
+    {
+      "id": "GND",
+      "label": "GND (G)",
+      "side": "l",
+      "offset": 60,
+      "role": "ground",
+      "required": true
+    }
+  ],
+  "builtin": true
+}
