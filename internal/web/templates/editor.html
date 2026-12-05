@@ -15,7 +15,8 @@
 
 <div class="workbench">
   <aside class="sidebar left" aria-label="Component palette">
-    <div class="panel-head">
+    <div class="panel-head palette-head">
+      <button class="btn ghost small palette-toggle" id="palette-toggle" type="button" aria-controls="palette" aria-expanded="true" title="Hide parts panel">«</button>
       <input type="search" name="q" placeholder="Search parts…" aria-label="Search components"
         hx-get="/whiteboard/{{.WS.ID}}/panel/palette" hx-trigger="input changed delay:200ms, search" hx-target="#palette" hx-swap="innerHTML">
     </div>

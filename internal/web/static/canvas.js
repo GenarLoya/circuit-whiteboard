@@ -812,11 +812,16 @@
   }
 
   function showTooltip(e, html) {
+    // fixed to the window and sized to its content; flips to the other side
+    // of the cursor when it would leave the window, instead of wrapping
     tooltip.innerHTML = html;
-    const r = svg.getBoundingClientRect();
-    tooltip.style.left = e.clientX - r.left + 14 + "px";
-    tooltip.style.top = e.clientY - r.top + 14 + "px";
     tooltip.hidden = false;
+    const w = tooltip.offsetWidth, h = tooltip.offsetHeight, m = 8;
+    let x = e.clientX + 14, y = e.clientY + 14;
+    if (x + w > innerWidth - m) x = e.clientX - 14 - w;
+    if (y + h > innerHeight - m) y = e.clientY - 14 - h;
+    tooltip.style.left = Math.max(m, x) + "px";
+    tooltip.style.top = Math.max(m, y) + "px";
   }
   // Part tooltip: designator, name and pin labels per on-screen side, at any
   // rotation; never while dragging, panning or drawing a wire.
@@ -1047,6 +1052,20 @@
   // display colors depend on the light/dark variant: redraw on a change
   // (the toggle, or the system scheme while "System" is chosen)
   document.addEventListener("cw:theme", () => { if (S.types.size) renderAll(); });
+
+  // ---------- collapsible parts panel (remembered per browser) ----------
+  const paletteToggle = $("#palette-toggle");
+  function setPaletteCollapsed(on) {
+    $(".workbench").classList.toggle("palette-collapsed", on);
+    paletteToggle.textContent = on ? "»" : "«";
+    paletteToggle.title = on ? "Show parts panel" : "Hide parts panel";
+    paletteToggle.setAttribute("aria-expanded", String(!on));
+    try { localStorage.setItem("cw-palette-collapsed", on ? "1" : "0"); } catch (e) { /* storage blocked */ }
+  }
+  let paletteStored = null;
+  try { paletteStored = localStorage.getItem("cw-palette-collapsed"); } catch (e) { /* storage blocked */ }
+  setPaletteCollapsed(paletteStored === "1");
+  paletteToggle.addEventListener("click", () => setPaletteCollapsed(!$(".workbench").classList.contains("palette-collapsed")));
 
   // ---------- boot ----------
   applyView();

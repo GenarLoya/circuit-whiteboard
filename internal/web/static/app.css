@@ -163,6 +163,14 @@ body.editor { display: flex; flex-direction: column; overflow: hidden; }
 .sidebar.right { border-right: 0; border-left: 2px solid var(--line); }
 .panel-head { padding: 10px; border-bottom: 1.5px dashed var(--line-soft); } .panel-head input { width: 100%; }
 .panel-foot { padding: 10px; border-top: 1.5px dashed var(--line-soft); }
+/* collapsible parts panel: only the toggle stays, in a narrow column */
+.palette-head { display: flex; gap: 6px; align-items: center; }
+.palette-head input { flex: 1; min-width: 0; }
+.palette-toggle { flex: none; }
+.workbench.palette-collapsed { grid-template-columns: 44px 1fr 340px; }
+.palette-collapsed .sidebar.left > :not(.panel-head),
+.palette-collapsed .palette-head input { display: none; }
+.palette-collapsed .palette-head { border-bottom: 0; padding: 10px 4px; justify-content: center; }
 .palette { overflow: auto; flex: 1; padding: 4px 0; }
 .pal-group summary { cursor: pointer; padding: 6px 12px; font: 17px var(--hand); color: var(--ink-muted); }
 .pal-group ul { list-style: none; margin: 0; padding: 0 6px 6px; }
@@ -177,7 +185,7 @@ body.editor { display: flex; flex-direction: column; overflow: hidden; }
 #canvas.panning { cursor: grabbing; } #canvas.wiring { cursor: crosshair; }
 .grid-dot { fill: var(--grid-dot); } .grid-dot-major { fill: var(--grid-dot-major); }
 .stage-tools { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 4px; background: var(--paper-2); border: 2px solid var(--line); border-radius: var(--sk-a); padding: 3px 6px; box-shadow: var(--shadow); }
-.tooltip { position: absolute; pointer-events: none; background: var(--paper); color: var(--ink); border: 2px solid var(--line); border-radius: var(--sk-c); padding: 6px 9px; font-size: 12px; max-width: 280px; z-index: 5; box-shadow: var(--shadow); }
+.tooltip { position: fixed; pointer-events: none; width: max-content; background: var(--paper); color: var(--ink); border: 2px solid var(--line); border-radius: var(--sk-c); padding: 6px 9px; font-size: 12px; max-width: min(420px, calc(100vw - 16px)); z-index: 100; box-shadow: var(--shadow); }
 .tooltip strong { font: 16px var(--hand); }
 .tooltip .caps { color: var(--accent); font-family: var(--mono); }
 .toasts { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; z-index: 6; }
@@ -259,6 +267,8 @@ dialog menu { display: flex; justify-content: flex-end; padding: 0; margin: 0; }
 @media (max-width: 900px) {
   .workbench { grid-template-columns: 1fr; grid-template-rows: 160px 1fr 240px; }
   .sidebar { border: 0; border-bottom: 2px solid var(--line); }
+  .workbench.palette-collapsed { grid-template-columns: 1fr; grid-template-rows: auto 1fr 240px; }
+  .palette-collapsed .palette-head { justify-content: flex-start; }
   .ws-name { max-width: 40vw; }
   #presence, #me { display: none; }
 }
