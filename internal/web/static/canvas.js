@@ -15,6 +15,7 @@
   const viewport = $("#viewport");
   const gWires = $("#wires");
   const gComps = $("#comps");
+  const gTitles = $("#titles");
   const gOverlay = $("#overlay");
   viewport.insertBefore($("#grid"), viewport.firstChild); // grid pans/zooms with content
   const tooltip = $("#tooltip");
@@ -94,6 +95,13 @@
     const [ox, oy] = rotateVec(dir[0], dir[1], c.rotation || 0);
     return { x: c.x + bw / 2 + dx, y: c.y + bh / 2 + dy, dx: ox, dy: oy, pin: p };
   }
+  // side a pin faces after rotating the part clockwise by rot
+  const SIDES = ["l", "t", "r", "b"];
+  function effSide(side, rot) {
+    const i = SIDES.indexOf(side);
+    return i < 0 ? side : SIDES[(i + (rot || 0) / 90) % 4];
+  }
+  const pinsOf = new Map(); // component id -> its pins as seen on screen (part tooltip)
   function toWorld(evt) {
     const r = svg.getBoundingClientRect();
     return { x: (evt.clientX - r.left - S.view.x) / S.view.k, y: (evt.clientY - r.top - S.view.y) / S.view.k };
@@ -113,24 +121,39 @@
     const t = typeOf(c);
     const rot = c.rotation || 0;
     const [bw, bh] = size(t, rot);
-    g.setAttribute("transform", `translate(${c.x + bw / 2} ${c.y + bh / 2}) rotate(${rot}) translate(${-t.width / 2} ${-t.height / 2})`);
+    // The symbol (body, pins, pin labels) rotates; the title and property
+    // value are drawn upright in the rotated bounding box's coordinates
+    // (0..bw, 0..bh) so they never read upside down.
+    g.setAttribute("transform", `translate(${c.x} ${c.y})`);
+    const turn = `translate(${bw / 2} ${bh / 2}) rotate(${rot}) translate(${-t.width / 2} ${-t.height / 2})`;
     // hand-drawn body (seeded by id, so it never jitters) under an exact,
     // transparent rect that stays the hit and selection target
+    const sym = el("g", { class: "symbol", transform: turn }, g);
     const sk = CWSketch.body(c.id, t.width, t.height, t.color || "#64748b");
-    const sg = el("g", { class: "sketch" }, g);
+    const sg = el("g", { class: "sketch" }, sym);
     el("path", { class: "fill", d: sk.fill, fill: sk.fillColor }, sg);
     for (const d of sk.stroke) el("path", { class: "stroke", d, stroke: sk.strokeColor }, sg);
-    el("rect", { class: "body", width: t.width, height: t.height }, g);
-    const title = el("text", { class: "title", x: t.width / 2, y: -8, "text-anchor": "middle" }, g);
+    el("rect", { class: "body", width: t.width, height: t.height }, sym);
+    const labels = el("g", { class: "labels" }, g);
+    // title on its own bottom layer, so wires and bodies draw over it
+    let tg = gTitles.querySelector(`.comp-title[data-id="${c.id}"]`);
+    if (!tg) tg = el("g", { class: "comp-title", "data-id": c.id }, gTitles);
+    tg.replaceChildren();
+    tg.setAttribute("transform", `translate(${c.x} ${c.y})`);
+    const title = el("text", { class: "title", x: bw / 2, y: -8, "text-anchor": "middle" }, tg);
     title.textContent = c.designator + " ";
     const ts = el("tspan", { class: "type" }, title);
     ts.textContent = t.name;
     const pv = mainProps.map((k) => c.props && c.props[k]).find(Boolean);
     if (pv) {
-      const pt = el("text", { class: "prop", x: t.width / 2, y: t.height + 16, "text-anchor": "middle" }, g);
+      const pt = el("text", { class: "prop", x: bw / 2, y: bh + 16, "text-anchor": "middle" }, labels);
       pt.textContent = pv;
     }
+    // pins and their labels rotate with the body, as before; only the title
+    // and the property value stay upright
+    const pins = el("g", { class: "pins", transform: turn }, g);
     const wired = connectedPins();
+    const placed = [];
     for (const p of t.pins) {
       const [x, y] = pinLocal(t, p);
       let lx = x + 8, ly = y + 3, anchor = "start";
@@ -140,10 +163,13 @@
       if (t.height <= 40 && (p.side === "l" || p.side === "r")) { ly = y - 6; lx = p.side === "l" ? x - 4 : x + 4; anchor = p.side === "l" ? "end" : "start"; }
       let label = p.label || p.id;
       if (label.length > 14) label = label.slice(0, 13) + "…";
-      const tx = el("text", { class: "pin-label", x: lx, y: ly, "text-anchor": anchor }, g);
+      const tx = el("text", { class: "pin-label", x: lx, y: ly, "text-anchor": anchor }, pins);
       tx.textContent = label;
-      el("circle", { class: `pin role-${p.role}${wired.has(c.id + "." + p.id) ? " connected" : ""}`, "data-pin": p.id, cx: x, cy: y, r: 4 }, g);
+      el("circle", { class: `pin role-${p.role}${wired.has(c.id + "." + p.id) ? " connected" : ""}`, "data-pin": p.id, cx: x, cy: y, r: 4 }, pins);
+      const pp = pinPos(c, p.id);
+      placed.push({ label, side: effSide(p.side, rot), x: pp.x, y: pp.y });
     }
+    pinsOf.set(c.id, placed);
     if (S.sel && S.sel.kind === "c" && S.sel.id === c.id) g.classList.add("selected");
     return g;
   }
@@ -384,6 +410,7 @@
   function renderAll() {
     _wiredCache = null;
     gComps.replaceChildren();
+    gTitles.replaceChildren();
     gWires.replaceChildren();
     for (const c of S.comps.values()) renderComp(c);
     routed.clear();
@@ -489,6 +516,7 @@
   function removeEl(sel, id) {
     const e = (sel === ".comp" ? gComps : gWires).querySelector(`${sel}[data-id="${id}"]`);
     if (e) e.remove();
+    if (sel === ".comp") { gTitles.querySelector(`.comp-title[data-id="${id}"]`)?.remove(); pinsOf.delete(id); }
   }
 
   // flash highlights entities changed by someone else and labels them.
@@ -713,6 +741,7 @@
     if (Date.now() - lastCursor > 120) { lastCursor = Date.now(); sendCursor(w); }
     if (wiring) updateRubber(w);
     if (!drag) { hoverPin(e); return; }
+    if (drag.kind !== "wire") tooltip.hidden = true;
     if (drag.kind === "pan") {
       S.view.x = drag.vx + (e.clientX - drag.sx);
       S.view.y = drag.vy + (e.clientY - drag.sy);
@@ -782,21 +811,40 @@
     applyView();
   }
 
-  function hoverPin(e) {
-    const pt = pinTarget(e.target);
-    if (!pt) { tooltip.hidden = true; return; }
-    const c = S.comps.get(pt.instance);
-    const p = typeOf(c).pins.find((x) => x.id === pt.pin);
-    if (!p) return;
-    const net = S.nets.byPin.get(pt.instance + "." + pt.pin);
-    tooltip.innerHTML = `<strong>${esc(c.designator)}.${esc(p.label || p.id)}</strong> <span class="muted">${esc(p.id)}</span><br>` +
-      `${esc(p.role)}${p.voltage ? " · " + p.voltage + "V" : ""}` +
-      (p.caps && p.caps.length ? `<br><span class="caps">${esc(p.caps.join(", "))}</span>` : "") +
-      `<br>net: ${net ? esc(net) : '<span class="muted">not connected</span>'}`;
+  function showTooltip(e, html) {
+    tooltip.innerHTML = html;
     const r = svg.getBoundingClientRect();
     tooltip.style.left = e.clientX - r.left + 14 + "px";
     tooltip.style.top = e.clientY - r.top + 14 + "px";
     tooltip.hidden = false;
+  }
+  // Part tooltip: designator, name and pin labels per on-screen side, at any
+  // rotation; never while dragging, panning or drawing a wire.
+  const SIDE_NAMES = { t: "top", r: "right", b: "bottom", l: "left" };
+  function hoverPart(e) {
+    const g = !drag && !wiring && e.target.closest && e.target.closest(".comp");
+    const c = g && S.comps.get(g.dataset.id);
+    const hid = c && pinsOf.get(c.id);
+    if (!hid) { tooltip.hidden = true; return; }
+    let html = `<strong>${esc(c.designator)}</strong> ${esc(typeOf(c).name)}`;
+    for (const s of ["t", "r", "b", "l"]) {
+      const along = s === "t" || s === "b";
+      const edge = hid.filter((q) => q.side === s).sort((a, b) => (along ? a.x - b.x : a.y - b.y));
+      if (edge.length) html += `<br><span class="muted">${SIDE_NAMES[s]}:</span> ${edge.map((q) => esc(q.label)).join(", ")}`;
+    }
+    showTooltip(e, html);
+  }
+  function hoverPin(e) {
+    const pt = pinTarget(e.target);
+    if (!pt) { hoverPart(e); return; }
+    const c = S.comps.get(pt.instance);
+    const p = typeOf(c).pins.find((x) => x.id === pt.pin);
+    if (!p) return;
+    const net = S.nets.byPin.get(pt.instance + "." + pt.pin);
+    showTooltip(e, `<strong>${esc(c.designator)}.${esc(p.label || p.id)}</strong> <span class="muted">${esc(p.id)}</span><br>` +
+      `${esc(p.role)}${p.voltage ? " · " + p.voltage + "V" : ""}` +
+      (p.caps && p.caps.length ? `<br><span class="caps">${esc(p.caps.join(", "))}</span>` : "") +
+      `<br>net: ${net ? esc(net) : '<span class="muted">not connected</span>'}`);
   }
   svg.addEventListener("pointerleave", () => (tooltip.hidden = true));
 
