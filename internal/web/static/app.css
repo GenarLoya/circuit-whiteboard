@@ -273,6 +273,77 @@ dialog menu { display: flex; justify-content: flex-end; padding: 0; margin: 0; }
   #presence, #me { display: none; }
 }
 
+/* ---------- breadboard view ---------- */
+.view-switch { display: inline-flex; border: 2px solid var(--line); border-radius: var(--sk-b); overflow: hidden; background: var(--paper); flex: none; }
+.view-switch button { border: 0; background: transparent; color: var(--ink-muted); font: 17px/1 var(--hand); padding: 6px 12px; cursor: pointer; }
+.view-switch button + button { border-left: 1.5px dashed var(--line-soft); }
+.view-switch button[aria-pressed=true] { background: var(--accent-soft); color: var(--accent-ink); }
+.view-switch button:hover { color: var(--ink); }
+/* both drawings keep their size, so each can be fitted while the other shows */
+#canvas, #bb-canvas { position: absolute; inset: 0; }
+#bb-canvas { width: 100%; height: 100%; display: block; background: var(--paper); cursor: default; touch-action: none; }
+#bb-canvas:focus, #bb-canvas:focus-visible { outline: none; }
+#bb-canvas.panning { cursor: grabbing; } #bb-canvas.can-wire { cursor: crosshair; }
+body:not(.view-breadboard) :is(#bb-canvas, .bb-empty, .bb-side, .bb-tabs, .bb-panel) { display: none; }
+.view-breadboard #canvas { visibility: hidden; }
+.view-breadboard :is(.palette, .panel-foot, .palette-head input, .tabs:not(.bb-tabs), .tabpanel) { display: none; }
+.bb-dragging, .bb-dragging * { cursor: grabbing !important; }
+.warn-text { color: var(--warn); }
+.bb-side { overflow: auto; flex: 1; padding: 12px 10px; }
+.bb-side ul { list-style: none; margin: 0; padding: 0; }
+.bb-side .bb-item { touch-action: none; }
+.bb-side #bb-autowire { width: 100%; justify-content: center; } .btn:disabled { opacity: .5; cursor: default; }
+.bb-empty { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); text-align: center; background: var(--paper); border: 2px dashed var(--line); border-radius: var(--sk-c); padding: 14px 24px; }
+.bb-empty[hidden] { display: none; } .bb-empty .row { justify-content: center; }
+.bb-panel { overflow: auto; flex: 1; } .bb-panel[hidden] { display: none; }
+.bb-panel label.check { margin: 10px 0; color: var(--ink); }
+.bb-panel .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bb-length { font: 30px/1 var(--hand); margin: 8px 0; } .bb-length span { font-size: 17px; }
+.bb-segs { margin-bottom: 6px; } .bb-segs td { vertical-align: middle; } .bb-segs input { width: 84px; padding: 2px 6px; }
+.bb-settings { margin-bottom: 12px; } .bb-settings input { width: 100%; }
+.bb-cuts tbody tr { cursor: pointer; } .bb-cuts tbody tr:hover, .bb-cuts tr.current { background: var(--accent-soft); }
+.bb-cuts tr.done td { color: var(--ink-muted); } .bb-cuts tr.done strong { text-decoration: line-through; }
+.bb-dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--line); margin-right: 6px; vertical-align: -1px; }
+.warning.mild { border-color: var(--line-soft); background: transparent; } .warning.mild strong { color: var(--ink-muted); }
+#bb-canvas .sketch { pointer-events: none; } #bb-canvas .sketch .fill { stroke: none; }
+#bb-canvas .sketch .stroke { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#bb-canvas .selected > .sketch .stroke { stroke: var(--accent); stroke-width: 2.8; }
+#bb-canvas text { pointer-events: none; }
+.bb-holes { fill: var(--ink); fill-opacity: .55; pointer-events: none; }
+.bb-channel { fill: var(--ink); fill-opacity: .07; }
+.bb-rail { fill: none; stroke-width: 1.6; } .bb-rail.plus { stroke: var(--danger); } .bb-rail.minus { stroke: var(--accent); }
+.bb-sign { font: 15px var(--mono); text-anchor: middle; } .bb-sign.plus { fill: var(--danger); } .bb-sign.minus { fill: var(--accent); }
+.bb-fine text { fill: var(--ink-muted); font: 9px var(--mono); text-anchor: middle; }
+.bb-fine text.bb-pinname { fill: var(--ink); font-size: 8.5px; }
+.far .bb-fine { display: none; }
+.bb-name { fill: var(--ink-muted); font: 16px var(--hand); }
+.bb-part .hit { fill: transparent; } .bb-part { cursor: move; }
+.bb-part .sketch .fill { fill-opacity: .88; }
+.bb-part.loose .sketch .stroke { stroke-dasharray: 6 5; }
+.bb-lead { stroke: var(--ink-muted); stroke-width: 2.5; fill: none; }
+.bb-title { fill: var(--ink); font: 16px var(--hand); text-anchor: middle; paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
+#bb-canvas .bb-title.rail { text-anchor: start; pointer-events: auto; }
+.bb-pin { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; } .bb-pin.used { fill: var(--ink); }
+.bb-pin.hot { fill: var(--danger); stroke: var(--danger); }
+.bb-cable path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.bb-cable .halo { stroke: var(--paper); stroke-width: 8.5; } .bb-cable .core { stroke-width: 5.5; }
+.bb-cable .hit { stroke: transparent; stroke-width: 10; cursor: pointer; }
+.bb-cable.selected .halo { stroke: var(--accent); stroke-width: 11; }
+.bb-cable.cut .core { stroke-opacity: .55; }
+.bb-tip { fill: var(--paper); stroke: var(--ink); stroke-width: 1.2; pointer-events: none; }
+.bb-number { cursor: pointer; } .bb-number circle { fill: var(--paper); stroke-width: 2; } .bb-number.selected circle { fill: var(--accent-soft); }
+.bb-number text { fill: var(--ink); font: 600 9.5px var(--sans); text-anchor: middle; }
+.bb-mm { fill: var(--ink); font: 14px var(--hand); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+.bb-mm.measured { fill: var(--accent); }
+.bb-seg-handle, .bb-bend { fill: var(--paper); stroke: var(--accent); stroke-width: 2; } .bb-bend { cursor: move; }
+.bb-seg-handle.ns { cursor: ns-resize; } .bb-seg-handle.ew { cursor: ew-resize; }
+.bb-strip { fill: none; stroke: var(--accent); stroke-width: 2; pointer-events: none; }
+.bb-ghost { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 7 5; pointer-events: none; }
+.bb-ghost.bad { fill: var(--danger); stroke: var(--danger); }
+.bb-target { fill: none; stroke-width: 3; pointer-events: none; } .bb-target.good { stroke: var(--ok); }
+.bb-target.warn { stroke: var(--warn); } .bb-target.warn.used { fill: var(--warn); fill-opacity: .45; }
+.bb-target.bad { stroke: var(--danger); fill: var(--danger); fill-opacity: .35; }
+
 /* ---------- component editor ---------- */
 .ctype-grid { display: grid; grid-template-columns: 1fr 360px; gap: 20px; }
 @media (max-width: 1000px) { .ctype-grid { grid-template-columns: 1fr; } }

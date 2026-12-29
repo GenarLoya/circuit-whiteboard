@@ -462,6 +462,7 @@
   function applyOp(op, own) {
     if (S.applied.has(op.revision)) return;
     S.applied.add(op.revision);
+    body.dispatchEvent(new CustomEvent("cw:op", { detail: { op, own } }));
     const touched = [];
     let needLib = false;
     for (const ch of op.changes || []) {
@@ -512,6 +513,8 @@
     };
     if (needLib) reloadLibrary().then(finish); else finish();
   }
+
+  CW.applyOp = applyOp; // the breadboard view reports its own writes
 
   function removeEl(sel, id) {
     const e = (sel === ".comp" ? gComps : gWires).querySelector(`${sel}[data-id="${id}"]`);
@@ -854,8 +857,9 @@
   svg.addEventListener("pointerleave", () => (tooltip.hidden = true));
 
   // ---------- keyboard ----------
+  const hiddenView = () => body.classList.contains("view-breadboard"); // see breadboard.js
   document.addEventListener("keydown", (e) => {
-    if (e.target.closest("input, textarea, select, [contenteditable]") || document.querySelector("dialog[open]")) return;
+    if (hiddenView() || e.target.closest("input, textarea, select, [contenteditable]") || document.querySelector("dialog[open]")) return;
     if (e.key === "Escape") { if (wiring) cancelWire(); else if (S.sel) select(null); }
     else if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); deleteSelection(); }
     else if ((e.key === "d" || e.key === "D") && (e.ctrlKey || e.metaKey)) { e.preventDefault(); duplicateSelection(); }
@@ -918,7 +922,7 @@
   });
   document.querySelector(".stage-tools").addEventListener("click", (e) => {
     const b = e.target.closest("[data-action]");
-    if (!b) return;
+    if (!b || hiddenView()) return;
     if (b.dataset.action === "fit") fit();
     else zoomAt(svg.clientWidth / 2, svg.clientHeight / 2, b.dataset.action === "zoom-in" ? 1.25 : 0.8);
   });

@@ -25,6 +25,54 @@ func TestValidateOK(t *testing.T) {
 	}
 }
 
+func validFootprint() *Footprint {
+	return &Footprint{Body: FootprintBody{X: -2, Y: -2, Width: 20, Height: 15},
+		Pins: []FootprintPin{{"VIN", 0, 0}, {"GND", 1, 0}, {"SCL", 2, 0}, {"SDA", 3, 0}}}
+}
+
+func TestFootprintValidation(t *testing.T) {
+	two := func(c *ComponentType) {
+		c.Pins = c.Pins[:2]
+		c.Footprint.Pins = nil
+		c.Footprint.Leads = &LeadSpan{Min: 3, Max: 20}
+	}
+	cases := []struct {
+		name   string
+		mutate func(*ComponentType)
+		field  string // "" = valid
+		msg    string
+	}{
+		{"no footprint", func(c *ComponentType) { c.Footprint = nil }, "", ""},
+		{"rigid pins", func(c *ComponentType) {}, "", ""},
+		{"flexible leads", two, "", ""},
+		{"missing pin", func(c *ComponentType) { c.Footprint.Pins = c.Footprint.Pins[:3] }, "footprint.pins", `"SDA"`},
+		{"unknown pin", func(c *ComponentType) { c.Footprint.Pins[0].Pin = "X" }, "footprint.pins[0]", `"X"`},
+		{"repeated pin", func(c *ComponentType) { c.Footprint.Pins[1].Pin = "VIN" }, "footprint.pins[1]", "twice"},
+		{"shared position", func(c *ComponentType) { c.Footprint.Pins[1].X = 0 }, "footprint.pins[1]", "share position"},
+		{"empty body", func(c *ComponentType) { c.Footprint.Body.Width = 0 }, "footprint.body", "positive"},
+		{"leads on four pins", func(c *ComponentType) { c.Footprint.Leads = &LeadSpan{1, 2} }, "footprint.leads", "two pins"},
+		{"inverted span", func(c *ComponentType) { two(c); c.Footprint.Leads.Min = 30 }, "footprint.leads", "min"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			ct := validType()
+			ct.Footprint = validFootprint()
+			tc.mutate(&ct)
+			err := ct.Validate()
+			if tc.field == "" {
+				if err != nil {
+					t.Fatal(err)
+				}
+				return
+			}
+			var ve *ValidationError
+			if !errors.As(err, &ve) || ve.Field != tc.field || !strings.Contains(ve.Message, tc.msg) {
+				t.Fatalf("got %v", err)
+			}
+		})
+	}
+}
+
 func TestValidateRejections(t *testing.T) {
 	cases := []struct {
 		name   string

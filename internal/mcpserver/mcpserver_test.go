@@ -93,7 +93,7 @@ func TestToolsAndResourcesListed(t *testing.T) {
 	}
 	want := []string{"list_workspaces", "create_workspace", "open_workspace", "get_changes", "search_components", "get_component",
 		"create_component_type", "add_component", "update_component", "remove_component", "connect", "disconnect",
-		"apply_operations", "get_netlist", "get_wiring_guide", "check_circuit"}
+		"apply_operations", "get_netlist", "get_wiring_guide", "check_circuit", "get_breadboard", "get_cut_list"}
 	have := map[string]bool{}
 	for _, tl := range tools.Tools {
 		have[tl.Name] = true
@@ -297,10 +297,58 @@ func TestStdioProxyParity(t *testing.T) {
 		t.Fatalf("proxy edits should be attributed to the stdio agent: %+v", ops[0].Actor)
 	}
 	tl, _ := viaProxy.ListTools(ctx, nil)
-	if len(tl.Tools) != 16 {
+	if len(tl.Tools) != 18 {
 		t.Fatalf("proxy exposes %d tools", len(tl.Tools))
 	}
 	if _, err := viaProxy.ReadResource(ctx, &mcp.ReadResourceParams{URI: "circuit://workspace/" + id}); err != nil {
 		t.Fatalf("proxy resource: %v", err)
+	}
+}
+
+func TestBreadboardTools(t *testing.T) {
+	h := setup(t)
+	_, ws := mustCall(t, h.cs, "create_workspace", map[string]any{"name": "Layout"})
+	id := ws["id"].(string)
+	op := func(kv ...any) map[string]any {
+		m := map[string]any{}
+		for i := 0; i < len(kv); i += 2 {
+			m[kv[i].(string)] = kv[i+1]
+		}
+		return m
+	}
+	txt, st := mustCall(t, h.cs, "apply_operations", map[string]any{"workspace": id, "operations": []any{
+		op("op", "add_component", "type", "arduino-nano", "ref", "nano"),
+		op("op", "add_component", "type", "resistor", "ref", "r"),
+		op("op", "add_component", "type", "led", "ref", "led"),
+		op("op", "add_wire", "a", "nano.D13", "b", "r.1"),
+		op("op", "add_wire", "a", "r.2", "b", "led.anode"),
+		op("op", "add_wire", "a", "led.cathode", "b", "nano.GND"),
+		op("op", "add_board", "kind", "830", "ref", "main"),
+		op("op", "place_part", "id", "nano", "at", "main.c10"),
+		op("op", "place_part", "id", "r", "at", "main.a35", "at2", "main.a40"),
+		op("op", "place_part", "id", "led", "at", "main.b40"),
+		op("op", "auto_wire"),
+	}})
+	if st["revision"].(float64) != 1 || !strings.Contains(txt, "main = BB1") {
+		t.Fatalf("apply: %s", txt)
+	}
+	if txt, st = mustCall(t, h.cs, "get_breadboard", map[string]any{"workspace": id}); !strings.Contains(txt, "all fine") || len(st["cables"].([]any)) != 2 {
+		t.Fatalf("breadboard: %s", txt)
+	}
+	cable := st["cables"].([]any)[0].(map[string]any)
+	txt, st = mustCall(t, h.cs, "get_cut_list", map[string]any{"workspace": id})
+	row := st["rows"].([]any)[0].(map[string]any)
+	if row["number"].(float64) != 1 || row["color"] == "" || row["from"] == "" || row["to"] == "" || row["lengthMm"].(float64) <= 0 || st["totalMm"].(float64) <= 0 {
+		t.Fatalf("cut list: %v", st)
+	}
+	if !strings.Contains(txt, "mm") || !strings.Contains(txt, "Total") {
+		t.Fatalf("cut list text: %s", txt)
+	}
+	// one end only
+	mustCall(t, h.cs, "apply_operations", map[string]any{"workspace": id, "operations": []any{
+		op("op", "update_cable", "id", cable["id"], "b", "BB1.j60"), op("op", "update_cut_settings", "tip_mm", 8)}})
+	ops, err := h.app.WS.OperationsSince(context.Background(), id, 0, 0)
+	if err != nil || len(ops) != 2 || ops[0].Actor.Name != "claude-code" {
+		t.Fatalf("history: %+v %v", ops, err)
 	}
 }

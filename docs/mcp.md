@@ -42,6 +42,10 @@ Generic MCP client configuration (JSON):
 | `get_netlist` | Nets, plus for each microcontroller every connected pin and what it reaches, including through series resistors. |
 | `get_wiring_guide` | Breadboard steps: ground, then power, then signals. |
 | `check_circuit` | Unconnected required pins, shorts, 5 V driving 3.3 V pins, two supplies on one net. |
+| `get_breadboard` | The physical layout: boards, the hole of every placed pin, unplaced parts, cables, crossings, and checks against the schematic. |
+| `get_cut_list` | Every solid-core cable with its number, color, ends and length to cut in millimeters, plus totals. |
+
+`apply_operations` also takes the breadboard operations: `add_board`, `update_board`, `remove_board`, `place_part`, `unplace_part`, `add_cable`, `update_cable`, `remove_cable`, `auto_wire` and `update_cut_settings`. Their fields are listed in the [REST docs](api.md#breadboard-layout); in MCP they are written `split_rails`, `tip_mm` and `slack_mm`.
 
 Resources: `circuit://workspace/{id}` (JSON content) and `circuit://library`.
 
@@ -54,5 +58,9 @@ Resources: `circuit://workspace/{id}` (JSON content) and `circuit://library`.
 **Workflow 2: the agent models, you wire.**
 
 > Create a circuit whiteboard called "Soil monitor" with an ESP32, a potentiometer as the soil-moisture stand-in on an ADC pin, an SSD1306 OLED on I2C and a status LED with a resistor. Then give me the share link, the wiring guide and the check results.
+
+**Workflow 3: from schematic to cut cables.**
+
+> Lay out the circuit http://localhost:8080/whiteboard/3f2b… on one 830-point breadboard, wire it automatically and give me the cut list.
 
 Open the share link while the agent works and you'll see the parts appear.

@@ -58,5 +58,36 @@
       "tolerant5v": true
     }
   ],
+  "footprint": {
+    "body": {
+      "x": -8.19,
+      "y": 1.4,
+      "width": 24,
+      "height": 4.6
+    },
+    "pins": [
+      {
+        "pin": "SCL",
+        "x": 0,
+        "y": 0
+      },
+      {
+        "pin": "SDA",
+        "x": 1,
+        "y": 0
+      },
+      {
+        "pin": "VCC",
+        "x": 2,
+        "y": 0
+      },
+      {
+        "pin": "GND",
+        "x": 3,
+        "y": 0
+      }
+    ]
+  },
+  "source": "footprint: right-angle header, module standing upright about 24 mm wide",
   "builtin": true
 }

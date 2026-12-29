@@ -50,5 +50,36 @@
       "required": true
     }
   ],
+  "footprint": {
+    "body": {
+      "x": -3.74,
+      "y": -1.25,
+      "width": 15.1,
+      "height": 7.7
+    },
+    "pins": [
+      {
+        "pin": "VCC",
+        "x": 0,
+        "y": 0
+      },
+      {
+        "pin": "DATA",
+        "x": 1,
+        "y": 0
+      },
+      {
+        "pin": "NC",
+        "x": 2,
+        "y": 0
+      },
+      {
+        "pin": "GND",
+        "x": 3,
+        "y": 0
+      }
+    ]
+  },
+  "source": "footprint: AM2302 datasheet, 15.1 x 7.7 mm, pins 2.54 mm apart",
   "builtin": true
 }

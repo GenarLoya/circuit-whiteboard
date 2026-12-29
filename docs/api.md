@@ -65,7 +65,7 @@ curl -s -X POST $U/api/v1/workspaces/$W/operations -H 'Content-Type: application
   ]}'
 ```
 
-The available ops are `add_component`, `update_component`, `remove_component`, `add_wire`, `update_wire`, `remove_wire` and `rename_workspace`.
+The available ops are `add_component`, `update_component`, `remove_component`, `add_wire`, `update_wire`, `remove_wire`, `rename_workspace` and the [breadboard layout](#breadboard-layout) ops.
 
 ## History, netlist, wiring guide, checks
 
@@ -76,6 +76,47 @@ curl -s "$U/api/v1/workspaces/$W/netlist?format=text"
 curl -s "$U/api/v1/workspaces/$W/wiring-guide?format=text"   # ordered build steps
 curl -s $U/api/v1/workspaces/$W/checks                       # advisory electrical warnings
 ```
+
+## Breadboard layout
+
+The physical side of a circuit: boards, where each part sits, and solid-core cables with the length to cut. It refers to the schematic's parts and never changes the schematic.
+
+```sh
+curl -s $U/api/v1/workspaces/$W/breadboard                   # boards, placements, unplaced parts, cables, checks
+curl -s "$U/api/v1/workspaces/$W/breadboard?format=text"
+curl -s $U/api/v1/workspaces/$W/cut-list                     # rows and totals; also ?format=text
+curl -s "$U/api/v1/workspaces/$W/cut-list?format=csv" -o cut-list.csv
+curl -s $U/api/v1/breadboards                                # holes and strips of each board kind
+# which holes a part would use, without placing it
+curl -s "$U/api/v1/workspaces/$W/breadboard/preview?component=U1&at=BB1.i20"
+```
+
+Changes go through the batch endpoint above:
+
+```sh
+curl -s -X POST $U/api/v1/workspaces/$W/operations -H 'Content-Type: application/json' -d '{
+  "operations": [
+    {"op": "add_board", "kind": "830"},
+    {"op": "place_part", "id": "R1", "at": "BB1.a5", "at2": "BB1.a10"},
+    {"op": "place_part", "id": "D1", "at": "BB1.a20"},
+    {"op": "auto_wire"}
+  ]}'
+```
+
+| Op | Fields |
+|---|---|
+| `add_board` | `kind` (`830`, `400`, `170`), optional `x`, `y`, `splitRails`, `ref`. Boards are named `BB1`, `BB2`, … |
+| `update_board` | `id`, `x` and `y` (everything on the board moves along), `splitRails` |
+| `remove_board` | `id`. Its parts become unplaced and the cables ending on it are removed |
+| `place_part` | `id` (component), `mode`: `seated` (default), `off-board` or `rail`; `rotation`. Seated: `at` is the hole of the first pin, or `x`, `y` of the footprint origin; `at2` (or `x2`, `y2`) is the second lead of a part with flexible leads. Off-board: optional `x`, `y`. Rail (`breadboard-power-rail` only): `at` is `BB1.top` or `BB1.bottom` |
+| `unplace_part` | `id` |
+| `add_cable` | `a`, `b`: `"BB1.a12"`, `"BB1.top+12"` or an off-board pin `"M1.+"`; optional `color`, `label`, `bends` |
+| `update_cable` | `id`; `a`, `b`, `color`, `label`; `bends` (fixes the route) or `auto: true`; `measured` (mm per segment, `0` = calculated); `cut` |
+| `remove_cable` | `id` |
+| `auto_wire` | Adds the cables the schematic still needs. Replaces earlier auto-wired cables, keeps edited and cut ones |
+| `update_cut_settings` | `tipMm`, `slackMm` (0 to 50) |
+
+Positions are whole hole pitches of 2.54 mm: `x` grows along the column numbers, `y` from row `j` to row `a`. The cut length is the path, plus two tips, plus the slack, rounded up to a whole millimeter. A cable marked as `cut` keeps its route and length until the mark is removed. `notices` in the response tells what an operation could not complete, such as a connection without a free hole.
 
 ## Component library
 
@@ -102,7 +143,11 @@ You can also create a custom type with `POST /api/v1/library` or replace one wit
     {"id": "GND", "label": "GND", "side": "l", "offset": 40, "role": "ground", "required": true},
     {"id": "SCL", "label": "SCL", "side": "l", "offset": 60, "role": "digital-in", "caps": ["i2c-scl"], "voltage": 3.3, "tolerant5v": true},
     {"id": "SDA", "label": "SDA", "side": "l", "offset": 80, "role": "digital-io", "caps": ["i2c-sda"], "voltage": 3.3, "tolerant5v": true}
-  ]
+  ],
+  "footprint": {
+    "body": {"x": -3, "y": -1.25, "width": 13.6, "height": 2.5},
+    "pins": [{"pin": "VIN", "x": 0, "y": 0}, {"pin": "GND", "x": 1, "y": 0}, {"pin": "SCL", "x": 2, "y": 0}, {"pin": "SDA", "x": 3, "y": 0}]
+  }
 }
 ```
 
@@ -111,6 +156,13 @@ You can also create a custom type with `POST /api/v1/library` or replace one wit
 - **Roles**: `power-in`, `power-out`, `ground`, `digital-io`, `digital-in`, `digital-out`, `analog-in`, `analog-out`, `passive`, `control`, `nc`.
 - **Capabilities**: `pwm`, `adc`, `dac`, `touch`, `i2c-sda`, `i2c-scl`, `spi-mosi`, `spi-miso`, `spi-sck`, `spi-cs`, `uart-tx`, `uart-rx`, `input-only`, `strapping`, `interrupt`, `anode`, `cathode`, `signal`.
 - **`internalNet`**: pins with the same value are connected inside the part, for example several GND pins.
+- **`footprint`** (optional): the part's real size, used by the breadboard view. Without it the part can only be placed beside a board, not to scale.
+  - **`body`**: the outline in millimeters, relative to the origin hole. Holes under it cannot be used.
+  - **`pins`**: every pin's position in whole hole pitches of 2.54 mm. `x` runs along the numbered columns, `y` across them from row `j` towards row `a`.
+  - **`leads`**: `{"min": 3, "max": 20}` instead of `pins`, for two-pin parts with flexible leads. It is the allowed distance between leads, in pitches.
+  - **`offBoard`**: `true` for parts that do not plug into a breadboard.
+
+  The component form keeps a footprint but does not edit it; change it by importing JSON.
 
 ## Live updates (browsers)
 

@@ -18,6 +18,18 @@ const (
 	OpUpdateWire      = "update_wire"
 	OpRemoveWire      = "remove_wire"
 	OpRenameWorkspace = "rename_workspace"
+
+	// Breadboard layout, see layout.go.
+	OpAddBoard          = "add_board"
+	OpUpdateBoard       = "update_board"
+	OpRemoveBoard       = "remove_board"
+	OpPlacePart         = "place_part"
+	OpUnplacePart       = "unplace_part"
+	OpAddCable          = "add_cable"
+	OpUpdateCable       = "update_cable"
+	OpRemoveCable       = "remove_cable"
+	OpAutoWire          = "auto_wire"
+	OpUpdateCutSettings = "update_cut_settings"
 )
 
 // Op is one requested change. Which fields apply depends on Op.
@@ -50,6 +62,26 @@ type Op struct {
 	// rename_workspace
 	Name        *string `json:"name,omitempty"`
 	Description *string `json:"description,omitempty"`
+
+	// Breadboard layout. X and Y are whole hole pitches there; A and B of a
+	// cable name a hole ("BB1.a12", "BB1.top+12") or an off-board pin ("M1.1").
+	Kind       string `json:"kind,omitempty"`       // add_board: 830, 400 or 170
+	SplitRails *bool  `json:"splitRails,omitempty"` // add_board, update_board
+	// place_part: mode seated (default), off-board or rail; At is the hole of
+	// the part's first pin, or a board side such as "BB1.top" for rail mode.
+	Mode string   `json:"mode,omitempty"`
+	At   string   `json:"at,omitempty"`
+	At2  string   `json:"at2,omitempty"` // hole of the second flexible lead
+	X2   *float64 `json:"x2,omitempty"`
+	Y2   *float64 `json:"y2,omitempty"`
+	// add_cable, update_cable
+	Bends    *[]model.Point `json:"bends,omitempty"`    // fixes the route
+	Auto     *bool          `json:"auto,omitempty"`     // true: back to automatic routing
+	Measured *[]float64     `json:"measured,omitempty"` // mm per segment, 0 = calculated
+	Cut      *bool          `json:"cut,omitempty"`
+	// update_cut_settings
+	TipMM   *float64 `json:"tipMm,omitempty"`
+	SlackMM *float64 `json:"slackMm,omitempty"`
 }
 
 // EndpointRef names a pin by component (id, designator or batch ref) and pin

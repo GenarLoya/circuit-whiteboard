@@ -12,6 +12,8 @@ import (
 	"strings"
 	"testing"
 	"testing/fstest"
+
+	"github.com/pressly/goose/v3"
 )
 
 // latestEmbedded is the newest migration version shipped in the binary.
@@ -258,5 +260,59 @@ func TestSecondInstanceLocked(t *testing.T) {
 	defer d.Close()
 	if _, err := Open(ctx, dir); !errors.Is(err, ErrLocked) {
 		t.Fatalf("want ErrLocked, got %v", err)
+	}
+}
+
+// The breadboard migration must leave existing schematics intact both ways.
+func TestBreadboardMigrationUpAndDown(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "t.db")
+	raw := rawOpen(t, path)
+	defer raw.Close()
+	d := &DB{DB: raw}
+	initial, err := fs.ReadFile(migrationsFS, "00001_initial_schema.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := d.migrate(ctx, fstest.MapFS{"00001_initial_schema.sql": {Data: initial}}); err != nil {
+		t.Fatal(err)
+	}
+	for _, stmt := range []string{
+		`INSERT INTO workspaces (id, name, revision, created_at, updated_at) VALUES ('w1', 'Old', 3, 'now', 'now')`,
+		`INSERT INTO instances (workspace_id, id, type_id, designator, x, y, last_rev) VALUES ('w1', 'c1', 'led', 'D1', 20, 40, 2)`,
+		`INSERT INTO wires (workspace_id, id, a_instance, a_pin, b_instance, b_pin, last_rev) VALUES ('w1', 'x1', 'c1', 'A', 'c1', 'K', 3)`,
+	} {
+		if _, err := raw.Exec(stmt); err != nil {
+			t.Fatal(err)
+		}
+	}
+	intact := func(when string) {
+		t.Helper()
+		var name, des, pin string
+		var rev int
+		err := raw.QueryRow(`SELECT w.name, w.revision, i.designator, r.b_pin FROM workspaces w
+			JOIN instances i ON i.workspace_id = w.id JOIN wires r ON r.workspace_id = w.id`).Scan(&name, &rev, &des, &pin)
+		if err != nil || name != "Old" || rev != 3 || des != "D1" || pin != "K" {
+			t.Fatalf("%s: %q rev %d %s %s, %v", when, name, rev, des, pin, err)
+		}
+	}
+	if err := d.migrate(ctx, migrationsFS); err != nil {
+		t.Fatal(err)
+	}
+	intact("after up")
+	var tip, slack float64
+	if err := raw.QueryRow(`SELECT tip_mm, slack_mm FROM workspaces`).Scan(&tip, &slack); err != nil || tip != 7 || slack != 3 {
+		t.Fatalf("defaults: tip %g slack %g, %v", tip, slack, err)
+	}
+	p, err := goose.NewProvider(goose.DialectSQLite3, raw, migrationsFS, goose.WithDisableGlobalRegistry(true))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := p.DownTo(ctx, 1); err != nil {
+		t.Fatal(err)
+	}
+	intact("after down")
+	if hasTable(t, d, "cables") {
+		t.Fatal("cables table survived the down migration")
 	}
 }

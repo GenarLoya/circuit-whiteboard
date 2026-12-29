@@ -1,0 +1,93 @@
+{
+  "id": "led-matrix-8x8-i2c",
+  "name": "LED dot matrix (I2C)",
+  "category": "display",
+  "tags": [
+    "matrix",
+    "dot matrix",
+    "8x8",
+    "led display",
+    "i2c",
+    "ht16k33",
+    "keyestudio",
+    "ks5011"
+  ],
+  "description": "LED dot matrix module, 8 LEDs wide, with an HT16K33 driver on I2C (GND/VCC/SDA/SCL). Usual address 0x70.",
+  "prefix": "DS",
+  "width": 120,
+  "height": 100,
+  "color": "#7f1d1d",
+  "source": "Keyestudio HT16K33 dot matrix documentation; pin order from the module; footprint: right-angle header, module standing upright about 24 mm wide",
+  "pins": [
+    {
+      "id": "GND",
+      "label": "GND (G)",
+      "side": "l",
+      "offset": 20,
+      "role": "ground",
+      "required": true
+    },
+    {
+      "id": "VCC",
+      "label": "VCC (V)",
+      "side": "l",
+      "offset": 40,
+      "role": "power-in",
+      "required": true
+    },
+    {
+      "id": "SDA",
+      "label": "SDA",
+      "side": "l",
+      "offset": 60,
+      "role": "digital-io",
+      "caps": [
+        "i2c-sda"
+      ],
+      "required": true,
+      "tolerant5v": true
+    },
+    {
+      "id": "SCL",
+      "label": "SCL",
+      "side": "l",
+      "offset": 80,
+      "role": "digital-in",
+      "caps": [
+        "i2c-scl"
+      ],
+      "required": true,
+      "tolerant5v": true
+    }
+  ],
+  "footprint": {
+    "body": {
+      "x": -8.19,
+      "y": 1.4,
+      "width": 24,
+      "height": 4.6
+    },
+    "pins": [
+      {
+        "pin": "SCL",
+        "x": 0,
+        "y": 0
+      },
+      {
+        "pin": "SDA",
+        "x": 1,
+        "y": 0
+      },
+      {
+        "pin": "VCC",
+        "x": 2,
+        "y": 0
+      },
+      {
+        "pin": "GND",
+        "x": 3,
+        "y": 0
+      }
+    ]
+  }
+}

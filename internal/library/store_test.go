@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"testing"
 
@@ -23,7 +24,9 @@ func TestBuiltinCatalog(t *testing.T) {
 		"seven-segment-1digit", "seven-segment-4digit", "led-matrix-8x8", "dht11", "lcd-128x32-i2c", "ir-receiver",
 		"keypad-4x4", "dc-motor-130", "uln2003-driver", "stepper-28byj48", "joystick-module", "sound-sensor",
 		"pir-sensor", "rfid-rc522-i2c", "lm35", "thermistor-10k", "breadboard-power-module", "transistor-s8050",
-		"transistor-s8550"}
+		"transistor-s8550",
+		// Parts of the breadboard view.
+		"esp32-devkitc-v4", "keyestudio-esp32-core", "led-matrix-8x8-i2c"}
 	for _, id := range required {
 		if _, ok := b[id]; !ok {
 			t.Errorf("missing built-in %s", id)
@@ -168,7 +171,9 @@ func TestImportExport(t *testing.T) {
 	src, _ := newStore(t)
 	dst, _ := newStore(t)
 	ctx := context.Background()
-	if _, err := src.Create(ctx, validType()); err != nil {
+	withFP := validType()
+	withFP.Footprint = validFootprint()
+	if _, err := src.Create(ctx, withFP); err != nil {
 		t.Fatal(err)
 	}
 	data, err := src.Export("bme280-breakout")
@@ -182,6 +187,16 @@ func TestImportExport(t *testing.T) {
 	orig, _ := src.Get("bme280-breakout")
 	if len(got.Pins) != len(orig.Pins) || got.Width != orig.Width || got.Pins[3].Offset != orig.Pins[3].Offset {
 		t.Fatal("round trip mismatch")
+	}
+	if !reflect.DeepEqual(got.Footprint, withFP.Footprint) {
+		t.Fatalf("footprint after round trip: %+v", got.Footprint)
+	}
+	withFP.Footprint.Body.Width = 25
+	if _, err := src.Update(ctx, withFP.ID, withFP); err != nil {
+		t.Fatal(err)
+	}
+	if up, _ := src.Get(withFP.ID); up.Footprint.Body.Width != 25 {
+		t.Fatal("update lost the footprint")
 	}
 	if _, err := dst.Import(ctx, data, false); !errors.Is(err, ErrExists) {
 		t.Fatalf("collision without overwrite: %v", err)

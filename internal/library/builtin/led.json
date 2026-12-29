@@ -51,5 +51,18 @@
       "required": true
     }
   ],
+  "footprint": {
+    "body": {
+      "x": 0,
+      "y": 0,
+      "width": 5,
+      "height": 5
+    },
+    "leads": {
+      "min": 1,
+      "max": 6
+    }
+  },
+  "source": "footprint: 5 mm LED",
   "builtin": true
 }

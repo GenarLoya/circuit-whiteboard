@@ -91,6 +91,12 @@ type Snapshot struct {
 	Workspace
 	Instances []Instance `json:"components"`
 	Wires     []Wire     `json:"wires"`
+
+	// Physical breadboard layout; independent of the schematic above.
+	Boards     []Board     `json:"boards"`
+	Placements []Placement `json:"placements"`
+	Cables     []Cable     `json:"cables"`
+	Cutting    Cutting     `json:"cutting"`
 }
 
 // Clone returns a deep copy.
@@ -106,6 +112,13 @@ func (s *Snapshot) Clone() *Snapshot {
 		w.Waypoints = append([]Point(nil), w.Waypoints...)
 		c.Wires[i] = w
 	}
+	c.Boards = append([]Board{}, s.Boards...)
+	c.Placements = append([]Placement{}, s.Placements...)
+	c.Cables = make([]Cable, len(s.Cables))
+	for i, cb := range s.Cables {
+		c.Cables[i] = cb.clone()
+	}
+	c.Cutting = s.Cutting
 	return c
 }
 
@@ -166,12 +179,16 @@ const (
 // state before removal. Fields lists the changed fields of an update.
 type Change struct {
 	Kind      string     `json:"kind"`   // add|update|delete
-	Entity    string     `json:"entity"` // workspace|component|wire
+	Entity    string     `json:"entity"` // workspace|component|wire|board|placement|cable|cutting
 	ID        string     `json:"id"`
 	Fields    []string   `json:"fields,omitempty"`
 	Component *Instance  `json:"component,omitempty"`
 	Wire      *Wire      `json:"wire,omitempty"`
 	Workspace *Workspace `json:"workspace,omitempty"`
+	Board     *Board     `json:"board,omitempty"`
+	Placement *Placement `json:"placement,omitempty"`
+	Cable     *Cable     `json:"cable,omitempty"`
+	Cutting   *Cutting   `json:"cutting,omitempty"`
 }
 
 // Operation is one accepted, revisioned batch of changes.
@@ -195,7 +212,9 @@ func (c Change) Describe() string {
 	case c.Workspace != nil:
 		what = fmt.Sprintf("workspace name to %q", c.Workspace.Name)
 	default:
-		what = c.Entity + " " + c.ID
+		if what = c.describeLayout(); what == "" {
+			what = c.Entity + " " + c.ID
+		}
 	}
 	s := verb + " " + what
 	if c.Kind == ChangeUpdate && len(c.Fields) > 0 && c.Workspace == nil {

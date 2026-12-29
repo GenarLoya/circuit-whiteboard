@@ -47,5 +47,31 @@
       "role": "passive"
     }
   ],
+  "footprint": {
+    "body": {
+      "x": -0.96,
+      "y": -3.5,
+      "width": 7,
+      "height": 7
+    },
+    "pins": [
+      {
+        "pin": "1",
+        "x": 0,
+        "y": 0
+      },
+      {
+        "pin": "W",
+        "x": 1,
+        "y": 0
+      },
+      {
+        "pin": "2",
+        "x": 2,
+        "y": 0
+      }
+    ]
+  },
+  "source": "footprint: 3362P-style trimmer, pins 2.54 mm apart",
   "builtin": true
 }

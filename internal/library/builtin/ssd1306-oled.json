@@ -52,5 +52,36 @@
       ]
     }
   ],
+  "footprint": {
+    "body": {
+      "x": -9.69,
+      "y": -1.25,
+      "width": 27,
+      "height": 2.5
+    },
+    "pins": [
+      {
+        "pin": "GND",
+        "x": 0,
+        "y": 0
+      },
+      {
+        "pin": "VCC",
+        "x": 1,
+        "y": 0
+      },
+      {
+        "pin": "SCL",
+        "x": 2,
+        "y": 0
+      },
+      {
+        "pin": "SDA",
+        "x": 3,
+        "y": 0
+      }
+    ]
+  },
+  "source": "footprint: 27 mm wide 0.96 inch module standing upright on its header",
   "builtin": true
 }

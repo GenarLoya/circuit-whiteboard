@@ -31,5 +31,18 @@
       "role": "passive"
     }
   ],
+  "footprint": {
+    "body": {
+      "x": 0,
+      "y": 0,
+      "width": 5,
+      "height": 4.3
+    },
+    "leads": {
+      "min": 1,
+      "max": 8
+    }
+  },
+  "source": "footprint: GL55 series, 5 x 4.3 mm",
   "builtin": true
 }

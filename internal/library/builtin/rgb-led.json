@@ -66,5 +66,36 @@
       "required": true
     }
   ],
+  "footprint": {
+    "body": {
+      "x": 1.31,
+      "y": -2.5,
+      "width": 5,
+      "height": 5
+    },
+    "pins": [
+      {
+        "pin": "R",
+        "x": 0,
+        "y": 0
+      },
+      {
+        "pin": "COM",
+        "x": 1,
+        "y": 0
+      },
+      {
+        "pin": "G",
+        "x": 2,
+        "y": 0
+      },
+      {
+        "pin": "B",
+        "x": 3,
+        "y": 0
+      }
+    ]
+  },
+  "source": "footprint: 5 mm four-lead LED, common on the second lead",
   "builtin": true
 }

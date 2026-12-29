@@ -58,6 +58,7 @@
 <main class="wide">
 <form id="ctype-form" class="ctype" hx-post="/components/save" hx-target="#form-errors" hx-swap="innerHTML">
   <input type="hidden" name="editing" value="{{if .Editing}}{{.Def.ID}}{{end}}">
+  <input type="hidden" name="footprint" value="{{footprint .Def.Footprint}}">
   <input type="hidden" name="return" value="{{.Return}}">
   <div class="ctype-grid">
     <section class="stack">

@@ -98,6 +98,7 @@ type ComponentType struct {
 	Props       []Property `json:"props,omitempty"`
 	Pins        []Pin      `json:"pins"`
 	Source      string     `json:"source,omitempty"` // datasheet / board revision reference
+	Footprint   *Footprint `json:"footprint,omitempty"`
 }
 
 // Pin returns the pin with the given id.
@@ -220,6 +221,9 @@ func (t *ComponentType) Validate() error {
 		default:
 			return bad(f+".type", "property %q has unknown type %q", pr.Key, pr.Type)
 		}
+	}
+	if t.Footprint != nil {
+		return t.Footprint.validate(t)
 	}
 	return nil
 }

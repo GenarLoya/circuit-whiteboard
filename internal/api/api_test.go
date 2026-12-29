@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -234,5 +235,91 @@ func TestLibraryEndpoints(t *testing.T) {
 	bad := strings.Replace(string(raw), `"SDA"`, `"SCL"`, 1)
 	if st, out := e.do("POST", "/api/v1/library/import?overwrite=true", bad, nil); st != 422 {
 		t.Fatalf("duplicate pin import: %d %v", st, out)
+	}
+}
+
+// The definition documented in docs/api.md must import as written.
+func TestDocumentedDefinitionImports(t *testing.T) {
+	doc, err := os.ReadFile("../../docs/api.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, rest, _ := strings.Cut(string(doc), "### Definition format")
+	_, rest, _ = strings.Cut(rest, "```json\n")
+	def, _, ok := strings.Cut(rest, "```")
+	if !ok {
+		t.Fatal("no JSON example in docs/api.md")
+	}
+	e := setup(t)
+	out := e.must(201, "POST", "/api/v1/library/import", def, nil)
+	if fp, _ := out["footprint"].(map[string]any); fp == nil || len(fp["pins"].([]any)) != 4 {
+		t.Fatalf("footprint missing from the imported type: %v", out)
+	}
+}
+
+func (e *tenv) raw(path string) (string, string) {
+	e.t.Helper()
+	resp, err := http.Get(e.srv.URL + path)
+	if err != nil {
+		e.t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	b, _ := io.ReadAll(resp.Body)
+	return resp.Header.Get("Content-Type"), string(b)
+}
+
+func TestBreadboardEndpoints(t *testing.T) {
+	e := setup(t)
+	p := "/api/v1/workspaces/" + e.must(201, "POST", "/api/v1/workspaces", map[string]any{"name": "BB"}, nil)["id"].(string)
+	e.must(200, "POST", p+"/operations", `{"operations": [
+		{"op": "add_component", "type": "resistor"}, {"op": "add_component", "type": "led"}, {"op": "add_component", "type": "led"},
+		{"op": "add_wire", "a": "R1.2", "b": "D1.anode"},
+		{"op": "add_board", "kind": "830"},
+		{"op": "place_part", "id": "R1", "at": "BB1.a5", "at2": "BB1.a10"},
+		{"op": "place_part", "id": "D1", "at": "BB1.a20"},
+		{"op": "auto_wire"}]}`, nil)
+	v := e.must(200, "GET", p+"/breadboard", nil, nil)
+	if v["revision"].(float64) != 1 || len(v["boards"].([]any)) != 1 || len(v["placements"].([]any)) != 2 || len(v["unplaced"].([]any)) != 1 || len(v["cables"].([]any)) != 1 {
+		t.Fatalf("layout: %v", v)
+	}
+	c := v["cables"].([]any)[0].(map[string]any)
+	if len(c["points"].([]any)) < 2 || c["lengthMm"].(float64) <= 0 {
+		t.Fatalf("cable: %v", c)
+	}
+	if len(v["checks"].([]any)) != 1 { // D2 is not placed
+		t.Fatalf("checks: %v", v["checks"])
+	}
+	cl := e.must(200, "GET", p+"/cut-list", nil, nil)
+	if cl["totalMm"] != c["lengthMm"] {
+		t.Fatalf("cut list: %v", cl)
+	}
+	ct, body := e.raw(p + "/cut-list?format=csv")
+	if !strings.HasPrefix(ct, "text/csv") || strings.Count(body, "\n") != 2 || !strings.Contains(body, "BB1.") {
+		t.Fatalf("csv %s: %s", ct, body)
+	}
+	if _, body = e.raw(p + "/breadboard?format=text"); !strings.Contains(body, "D2 (") {
+		t.Fatalf("text: %s", body)
+	}
+	kinds := e.must(200, "GET", "/api/v1/breadboards", nil, nil)["boards"].([]any)
+	if len(kinds) != 3 || len(kinds[0].(map[string]any)["holes"].([]any)) != 830 {
+		t.Fatal("board kinds")
+	}
+	if pv := e.must(200, "GET", p+"/breadboard/preview?component=D2&at=BB1.a20", nil, nil); pv["ok"] != false || pv["error"] == "" {
+		t.Fatalf("preview: %v", pv)
+	}
+	e.must(400, "GET", p+"/breadboard/preview?component=D2&x=abc&y=1", nil, nil)
+
+	// an occupied hole rejects the whole batch
+	bad := e.must(422, "POST", p+"/operations", `{"operations": [{"op": "add_board", "kind": "170"}, {"op": "place_part", "id": "D2", "at": "BB1.a20"}]}`, nil)
+	msg, _ := json.Marshal(bad)
+	if !strings.Contains(string(msg), "BB1.a20") || !strings.Contains(string(msg), "pin ") || !strings.Contains(string(msg), `"opIndex":1`) {
+		t.Fatalf("error: %s", msg)
+	}
+	if v = e.must(200, "GET", p+"/breadboard", nil, nil); v["revision"].(float64) != 1 || len(v["boards"].([]any)) != 1 {
+		t.Fatal("a rejected batch was applied")
+	}
+	// deleting a placed part still answers with the part
+	if out := e.must(200, "DELETE", p+"/components/D1", nil, nil); out["component"] == nil {
+		t.Fatalf("delete: %v", out)
 	}
 }

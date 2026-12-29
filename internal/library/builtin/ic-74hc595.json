@@ -143,5 +143,96 @@
       "role": "digital-out"
     }
   ],
+  "footprint": {
+    "body": {
+      "x": -0.76,
+      "y": 0.61,
+      "width": 19.3,
+      "height": 6.4
+    },
+    "pins": [
+      {
+        "pin": "QB",
+        "x": 0,
+        "y": 3
+      },
+      {
+        "pin": "QC",
+        "x": 1,
+        "y": 3
+      },
+      {
+        "pin": "QD",
+        "x": 2,
+        "y": 3
+      },
+      {
+        "pin": "QE",
+        "x": 3,
+        "y": 3
+      },
+      {
+        "pin": "QF",
+        "x": 4,
+        "y": 3
+      },
+      {
+        "pin": "QG",
+        "x": 5,
+        "y": 3
+      },
+      {
+        "pin": "QH",
+        "x": 6,
+        "y": 3
+      },
+      {
+        "pin": "GND",
+        "x": 7,
+        "y": 3
+      },
+      {
+        "pin": "VCC",
+        "x": 0,
+        "y": 0
+      },
+      {
+        "pin": "QA",
+        "x": 1,
+        "y": 0
+      },
+      {
+        "pin": "SER",
+        "x": 2,
+        "y": 0
+      },
+      {
+        "pin": "OE",
+        "x": 3,
+        "y": 0
+      },
+      {
+        "pin": "RCLK",
+        "x": 4,
+        "y": 0
+      },
+      {
+        "pin": "SRCLK",
+        "x": 5,
+        "y": 0
+      },
+      {
+        "pin": "SRCLR",
+        "x": 6,
+        "y": 0
+      },
+      {
+        "pin": "QHS",
+        "x": 7,
+        "y": 0
+      }
+    ]
+  },
+  "source": "footprint: DIP-16, rows 7.62 mm apart",
   "builtin": true
 }

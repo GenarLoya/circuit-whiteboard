@@ -48,6 +48,7 @@ type Service struct {
 	mu    sync.Mutex
 	locks map[string]*sync.Mutex
 	cache map[string]*model.Snapshot
+	views map[string]*viewEntry
 }
 
 // NewService creates the service. pub may be nil.
@@ -56,7 +57,7 @@ func NewService(db *sql.DB, types Types, pub Publisher) *Service {
 		pub = nopPublisher{}
 	}
 	return &Service{db: db, types: types, pub: pub, now: func() time.Time { return time.Now().UTC() },
-		locks: map[string]*sync.Mutex{}, cache: map[string]*model.Snapshot{}}
+		locks: map[string]*sync.Mutex{}, cache: map[string]*model.Snapshot{}, views: map[string]*viewEntry{}}
 }
 
 // SetPublisher replaces the publisher (used to break construction cycles).
@@ -168,6 +169,7 @@ func (s *Service) Delete(ctx context.Context, id string) error {
 	if err == nil {
 		s.mu.Lock()
 		delete(s.cache, id)
+		delete(s.views, id)
 		s.mu.Unlock()
 	}
 	l.Unlock()
@@ -220,6 +222,8 @@ type Result struct {
 	Revision  int64            `json:"revision"`
 	// Refs maps batch refs (and "#<index>" for every add) to the created instance ids.
 	Refs map[string]string `json:"refs,omitempty"`
+	// Notices tell what a layout operation could not keep or complete.
+	Notices []string `json:"notices,omitempty"`
 }
 
 // Apply validates and applies a batch atomically as one new revision.
@@ -262,7 +266,7 @@ func (s *Service) Apply(ctx context.Context, wsID string, actor model.Actor, bas
 	}
 	rev := cur.Revision + 1
 	now := s.now()
-	op := &model.Operation{WorkspaceID: wsID, Revision: rev, Actor: actor, At: now}
+	op := &model.Operation{WorkspaceID: wsID, Revision: rev, Actor: actor, At: now, Changes: []model.Change{}}
 	for _, key := range a.order {
 		c, ok := a.changes[key]
 		if !ok {
@@ -288,6 +292,8 @@ func (s *Service) Apply(ctx context.Context, wsID string, actor model.Actor, bas
 			ws := a.work.Workspace
 			ws.Revision, ws.UpdatedAt = rev, now
 			c.Workspace = &ws
+		default:
+			a.finishLayoutChange(c, rev)
 		}
 		op.Changes = append(op.Changes, *c)
 	}
@@ -300,7 +306,7 @@ func (s *Service) Apply(ctx context.Context, wsID string, actor model.Actor, bas
 	s.cache[wsID] = a.work
 	s.mu.Unlock()
 	s.pub.PublishOperation(op)
-	return &Result{Operation: op, Revision: rev, Refs: a.refs}, nil
+	return &Result{Operation: op, Revision: rev, Refs: a.refs, Notices: a.notices}, nil
 }
 
 func copyProps(m map[string]string) map[string]string {
@@ -322,6 +328,7 @@ type applier struct {
 	touched  []string // existing entity keys touched, for the base-revision guard
 	unplaced []string
 	adds     int
+	notices  []string
 }
 
 func key(entity, id string) string { return entity + ":" + id }
@@ -341,6 +348,8 @@ func (a *applier) record(kind, entity, id string, fields ...string) {
 		case c.Kind == model.ChangeAdd && kind == model.ChangeDelete:
 			delete(a.changes, k)
 			return
+		case c.Kind == model.ChangeDelete && kind != model.ChangeDelete:
+			c.Kind = model.ChangeUpdate // removed and added again in one batch
 		case kind == model.ChangeDelete:
 			c.Kind = model.ChangeDelete
 		}
@@ -375,6 +384,8 @@ func (a *applier) checkBase(base int64) error {
 			if w, _ := a.orig.Wire(id); w != nil {
 				last, current = w.LastRev, w
 			}
+		default:
+			last, current = a.layoutRev(entity, id)
 		}
 		if last > base {
 			e := errf(CodeRevisionConflict, "%s %s changed at revision %d, after base revision %d", entity, id, last, base)
@@ -439,7 +450,11 @@ func (a *applier) apply(op Op, idx int) error {
 	case "":
 		return errf(CodeBadRequest, "missing \"op\"")
 	default:
-		return errf(CodeBadRequest, "unknown op %q (want add_component, update_component, remove_component, add_wire, update_wire, remove_wire or rename_workspace)", op.Op)
+		if known, err := a.applyLayout(op); known {
+			return err
+		}
+		return errf(CodeBadRequest, "unknown op %q (want add_component, update_component, remove_component, add_wire, update_wire, remove_wire, rename_workspace, "+
+			"add_board, update_board, remove_board, place_part, unplace_part, add_cable, update_cable, remove_cable, auto_wire or update_cut_settings)", op.Op)
 	}
 }
 
@@ -709,6 +724,7 @@ func (a *applier) removeInstance(id string) {
 		}
 	}
 	a.work.Wires = kept
+	a.unplace(id)
 	a.record(model.ChangeDelete, model.EntityInstance, id)
 	a.setDeletedState(model.EntityInstance, id)
 	_, i := a.work.Instance(id)

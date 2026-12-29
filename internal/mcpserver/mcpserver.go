@@ -15,6 +15,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"circuitwb/internal/breadboard"
 	"circuitwb/internal/circuit"
 	"circuitwb/internal/library"
 	"circuitwb/internal/model"
@@ -30,6 +31,7 @@ Workspaces are addressed by id or by their share link (http://<host>/whiteboard/
 Typical flows:
 - Firmware from a human's circuit: open_workspace, then get_netlist (pin map: which MCU GPIO connects to which part), then write code.
 - Model a circuit for the human: search_components, then apply_operations with add_component (use "ref" names) and add_wire ops in one batch; omit x/y for automatic layout; then get_wiring_guide and check_circuit.
+- Lay a circuit out on breadboards with solid-core cables cut to length: apply_operations with add_board, place_part and auto_wire, then get_breadboard for holes and checks and get_cut_list for the cable lengths.
 Pins are written COMPONENT.PIN, e.g. "U1.GPIO4" or "D1.anode"; pin labels work too.
 You get no live notifications: call get_changes(since_revision) or open_workspace to see what the human changed.`
 
@@ -230,21 +232,33 @@ type disconnectIn struct {
 
 // opIn is the MCP form of a batch operation (endpoints as strings).
 type opIn struct {
-	Op          string            `json:"op" jsonschema:"add_component | update_component | remove_component | add_wire | update_wire | remove_wire | rename_workspace"`
-	Ref         string            `json:"ref,omitempty" jsonschema:"add_component: a name to refer to this part later in the same batch (e.g. led), usable as led.anode"`
-	ID          string            `json:"id,omitempty" jsonschema:"target of update/remove: designator, component id, batch ref, or wire id"`
+	Op          string            `json:"op" jsonschema:"add_component | update_component | remove_component | add_wire | update_wire | remove_wire | rename_workspace; breadboard layout: add_board | update_board | remove_board | place_part | unplace_part | add_cable | update_cable | remove_cable | auto_wire | update_cut_settings"`
+	Ref         string            `json:"ref,omitempty" jsonschema:"add_component: a name to refer to this part later in the same batch (e.g. led), usable as led.anode; add_board: a name for the board"`
+	ID          string            `json:"id,omitempty" jsonschema:"target of update/remove: designator, component id, batch ref, wire id, board id (BB1) or cable id; place_part and unplace_part: the component"`
 	Type        string            `json:"type,omitempty" jsonschema:"add_component: component type id"`
 	Designator  string            `json:"designator,omitempty"`
-	X           *float64          `json:"x,omitempty"`
+	X           *float64          `json:"x,omitempty" jsonschema:"canvas position; for boards and place_part a whole number of hole pitches"`
 	Y           *float64          `json:"y,omitempty"`
 	Rotation    *int              `json:"rotation,omitempty"`
 	Props       map[string]string `json:"props,omitempty"`
-	A           string            `json:"a,omitempty" jsonschema:"add_wire: COMPONENT.PIN (designator or ref, pin id or label)"`
-	B           string            `json:"b,omitempty" jsonschema:"add_wire: COMPONENT.PIN"`
+	A           string            `json:"a,omitempty" jsonschema:"add_wire: COMPONENT.PIN (designator or ref, pin id or label); add_cable, update_cable: BOARD.HOLE such as BB1.a12 or BB1.top+12, or COMPONENT.PIN of an off-board part"`
+	B           string            `json:"b,omitempty" jsonschema:"the other end, same format as a"`
 	Color       string            `json:"color,omitempty"`
 	Label       string            `json:"label,omitempty"`
 	Name        string            `json:"name,omitempty" jsonschema:"rename_workspace: new name"`
 	Description string            `json:"description,omitempty"`
+
+	Kind       string         `json:"kind,omitempty" jsonschema:"add_board: 830, 400 or 170 points (170 has no rails)"`
+	SplitRails *bool          `json:"split_rails,omitempty" jsonschema:"add_board, update_board: the power rails are interrupted in the middle"`
+	Mode       string         `json:"mode,omitempty" jsonschema:"place_part: seated (default), off-board (beside the boards, position optional) or rail (breadboard-power-rail parts)"`
+	At         string         `json:"at,omitempty" jsonschema:"place_part: hole of the part's first pin, e.g. BB1.b5; for rail mode BB1.top or BB1.bottom"`
+	At2        string         `json:"at2,omitempty" jsonschema:"place_part: hole of the second lead of a resistor, LED or similar"`
+	Bends      *[]model.Point `json:"bends,omitempty" jsonschema:"add_cable, update_cable: fixed bend points in hole pitches; omit for automatic routing"`
+	Auto       *bool          `json:"auto,omitempty" jsonschema:"update_cable: true returns the cable to automatic routing"`
+	Measured   *[]float64     `json:"measured,omitempty" jsonschema:"update_cable: measured mm per segment, 0 keeps the calculated length"`
+	Cut        *bool          `json:"cut,omitempty" jsonschema:"update_cable: the cable has been cut; freezes its route and length"`
+	TipMM      *float64       `json:"tip_mm,omitempty" jsonschema:"update_cut_settings: stripped length at each end, 0-50"`
+	SlackMM    *float64       `json:"slack_mm,omitempty" jsonschema:"update_cut_settings: extra length per cable, 0-50"`
 }
 
 type applyIn struct {
@@ -254,7 +268,9 @@ type applyIn struct {
 }
 
 func (o opIn) toOp() (workspace.Op, error) {
-	op := workspace.Op{Op: o.Op, Ref: o.Ref, ID: o.ID, Type: o.Type, X: o.X, Y: o.Y, Rotation: o.Rotation, Props: o.Props}
+	op := workspace.Op{Op: o.Op, Ref: o.Ref, ID: o.ID, Type: o.Type, X: o.X, Y: o.Y, Rotation: o.Rotation, Props: o.Props,
+		Kind: o.Kind, SplitRails: o.SplitRails, Mode: o.Mode, At: o.At, At2: o.At2, Bends: o.Bends, Auto: o.Auto,
+		Measured: o.Measured, Cut: o.Cut, TipMM: o.TipMM, SlackMM: o.SlackMM}
 	if o.Designator != "" {
 		op.Designator = &o.Designator
 	}
@@ -270,16 +286,19 @@ func (o opIn) toOp() (workspace.Op, error) {
 	if o.Description != "" {
 		op.Description = &o.Description
 	}
-	if o.A != "" || o.B != "" {
-		a, err := workspace.ParseEndpoint(o.A)
+	for _, e := range []struct {
+		s   string
+		dst **workspace.EndpointRef
+	}{{o.A, &op.A}, {o.B, &op.B}} {
+		// update_cable may move one end only
+		if e.s == "" && (o.Op == workspace.OpUpdateCable || o.A == o.B) {
+			continue
+		}
+		p, err := workspace.ParseEndpoint(e.s)
 		if err != nil {
 			return op, err
 		}
-		b, err := workspace.ParseEndpoint(o.B)
-		if err != nil {
-			return op, err
-		}
-		op.A, op.B = &a, &b
+		*e.dst = &p
 	}
 	return op, nil
 }
@@ -307,6 +326,8 @@ func (t *tools) register(s *mcp.Server) {
 	mcp.AddTool(s, add("get_netlist", "Derived connectivity: nets and, for each microcontroller, every connected pin with its capabilities and what it connects to (also through series resistors). Use this to write firmware with the right pin numbers.", ro), t.getNetlist)
 	mcp.AddTool(s, add("get_wiring_guide", "Step-by-step wiring instructions for building the circuit on a breadboard (ground, then power, then signals).", ro), t.getWiringGuide)
 	mcp.AddTool(s, add("check_circuit", "Run advisory electrical checks: unconnected required pins, shorts, 5V into 3.3V pins, multiple supplies on one net.", ro), t.checkCircuit)
+	mcp.AddTool(s, add("get_breadboard", "Physical breadboard layout: boards, the hole of every placed pin, parts not placed yet, cables with ends and cut lengths, crossings, and checks against the schematic (missing connections, shorts, pins no cable can reach).", ro), t.getBreadboard)
+	mcp.AddTool(s, add("get_cut_list", "Cut list for the solid-core cables of the breadboard layout: number, color, ends and length to cut in millimeters (stripped tips and slack included), with totals per color.", ro), t.getCutList)
 
 	s.AddResource(&mcp.Resource{URI: "circuit://library", Name: "library", Title: "Component library", MIMEType: "application/json",
 		Description: "All component types (built-in and custom)"}, t.readLibrary)
@@ -534,13 +555,18 @@ func (t *tools) apply(ctx context.Context, req *mcp.CallToolRequest, ref string,
 			}
 			if in, _ := snap.Instance(v); in != nil {
 				refs = append(refs, k+" = "+in.Designator)
+			} else if bd, _ := snap.Board(v); bd != nil {
+				refs = append(refs, k+" = "+bd.ID)
 			}
 		}
 		if len(refs) > 0 {
 			fmt.Fprintf(&b, "refs: %s\n", strings.Join(refs, ", "))
 		}
 	}
-	return textResult(b.String()), map[string]any{"revision": res.Revision, "changes": res.Operation.Changes, "refs": res.Refs}, nil
+	for _, n := range res.Notices {
+		fmt.Fprintf(&b, "Note: %s\n", n)
+	}
+	return textResult(b.String()), map[string]any{"revision": res.Revision, "changes": res.Operation.Changes, "refs": res.Refs, "notices": res.Notices}, nil
 }
 
 func (t *tools) addComponent(ctx context.Context, req *mcp.CallToolRequest, in addComponentIn) (*mcp.CallToolResult, any, error) {
@@ -660,6 +686,32 @@ func (t *tools) checkCircuit(ctx context.Context, req *mcp.CallToolRequest, in w
 		fmt.Fprintf(&b, "- [%s] %s\n", w.Rule, w.Message)
 	}
 	return textResult(b.String()), map[string]any{"revision": snap.Revision, "warnings": ws}, nil
+}
+
+func (t *tools) breadboard(ctx context.Context, req *mcp.CallToolRequest, ref string) (*breadboard.View, error) {
+	snap, err := t.open(ctx, req, ref)
+	if err != nil {
+		return nil, err
+	}
+	v, err := t.b.WS.Breadboard(ctx, snap.ID)
+	return v, toolErr(err)
+}
+
+func (t *tools) getBreadboard(ctx context.Context, req *mcp.CallToolRequest, in wsIn) (*mcp.CallToolResult, any, error) {
+	v, err := t.breadboard(ctx, req, in.Workspace)
+	if err != nil {
+		return nil, nil, err
+	}
+	return textResult(v.Text()), v, nil
+}
+
+func (t *tools) getCutList(ctx context.Context, req *mcp.CallToolRequest, in wsIn) (*mcp.CallToolResult, any, error) {
+	v, err := t.breadboard(ctx, req, in.Workspace)
+	if err != nil {
+		return nil, nil, err
+	}
+	cl := v.CutList()
+	return textResult(cl.Text()), cl, nil
 }
 
 func (t *tools) readLibrary(ctx context.Context, req *mcp.ReadResourceRequest) (*mcp.ReadResourceResult, error) {

@@ -44,5 +44,31 @@
       "required": true
     }
   ],
+  "footprint": {
+    "body": {
+      "x": -9.46,
+      "y": 1.4,
+      "width": 24,
+      "height": 4.6
+    },
+    "pins": [
+      {
+        "pin": "OUT",
+        "x": 0,
+        "y": 0
+      },
+      {
+        "pin": "VCC",
+        "x": 1,
+        "y": 0
+      },
+      {
+        "pin": "GND",
+        "x": 2,
+        "y": 0
+      }
+    ]
+  },
+  "source": "footprint: right-angle header, module standing upright about 24 mm wide",
   "builtin": true
 }

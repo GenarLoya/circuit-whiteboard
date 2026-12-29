@@ -1,11 +1,15 @@
 {{define "editor"}}{{template "head" .}}
-<body class="editor" data-workspace="{{.WS.ID}}" data-revision="{{.WS.Revision}}" data-share="{{.ShareLink}}" data-mcp="{{.MCPURL}}">
+<body class="editor{{if .Breadboard}} view-breadboard{{end}}" data-workspace="{{.WS.ID}}" data-revision="{{.WS.Revision}}" data-share="{{.ShareLink}}" data-mcp="{{.MCPURL}}">
 <header class="topbar">
   {{template "topbar" .}}
   <span class="sep">/</span>
   <h1 class="ws-name" id="ws-name" title="Click to rename" tabindex="0">{{.WS.Name}}</h1>
   <span class="badge" id="rev-badge" title="Revision">r{{.WS.Revision}}</span>
   <span class="conn" id="conn" data-state="connecting" title="Live connection"><i></i><span>connecting…</span></span>
+  <div class="view-switch" role="group" aria-label="View">
+    <button type="button" data-view="schematic" aria-pressed="{{if .Breadboard}}false{{else}}true{{end}}" title="The circuit as a wiring diagram">Schematic</button>
+    <button type="button" data-view="breadboard" aria-pressed="{{if .Breadboard}}true{{else}}false{{end}}" title="The circuit on breadboards, to scale, with cable lengths">Breadboard</button>
+  </div>
   <span class="grow"></span>
   <div class="presence" id="presence" aria-label="People and agents here"></div>
   <button class="btn ghost small" id="me" type="button" title="Your display name (click to change)"></button>
@@ -19,6 +23,16 @@
       <button class="btn ghost small palette-toggle" id="palette-toggle" type="button" aria-controls="palette" aria-expanded="true" title="Hide parts panel">«</button>
       <input type="search" name="q" placeholder="Search parts…" aria-label="Search components"
         hx-get="/whiteboard/{{.WS.ID}}/panel/palette" hx-trigger="input changed delay:200ms, search" hx-target="#palette" hx-swap="innerHTML">
+    </div>
+    <div id="bb-side" class="bb-side">
+      <button class="btn primary" id="bb-autowire" type="button" title="Add the cables the schematic still needs. Cables you edited or cut are kept.">Auto-wire</button>
+      <h4>Add a board</h4>
+      <div class="row">
+        <button class="btn small" type="button" data-board="830" title="63 columns, two pairs of rails">830</button>
+        <button class="btn small" type="button" data-board="400" title="30 columns, two pairs of rails">400</button>
+        <button class="btn small" type="button" data-board="170" title="17 columns, no rails">170</button>
+      </div>
+      <div id="bb-list"></div>
     </div>
     <div id="palette" class="palette">{{template "palette" .}}</div>
     <div class="panel-foot"><a href="/components/new?return=/whiteboard/{{.WS.ID}}" class="btn ghost small">+ New component type</a></div>
@@ -38,6 +52,27 @@
         <g id="overlay"></g>
       </g>
     </svg>
+    <svg id="bb-canvas" tabindex="0" aria-label="Breadboard layout">
+      <g id="bb-viewport">
+        <g id="bb-boards"></g>
+        <g id="bb-strip"></g>
+        <g id="bb-parts"></g>
+        <g id="bb-cables"></g>
+        <g id="bb-numbers"></g>
+        <g id="bb-handles"></g>
+        <g id="bb-ghost"></g>
+        <g id="bb-rubber"></g>
+      </g>
+    </svg>
+    <div class="bb-empty" id="bb-empty" hidden>
+      <h2>No breadboard yet</h2>
+      <p>Add the board you will build on, then drag the parts into its holes.</p>
+      <div class="row">
+        <button class="btn primary" type="button" data-board="830">830 points</button>
+        <button class="btn" type="button" data-board="400">400 points</button>
+        <button class="btn" type="button" data-board="170">170 points (mini)</button>
+      </div>
+    </div>
     <div class="stage-tools" role="toolbar" aria-label="View">
       <button class="btn ghost small" type="button" data-action="zoom-in" title="Zoom in">+</button>
       <button class="btn ghost small" type="button" data-action="zoom-out" title="Zoom out">-</button>
@@ -62,6 +97,14 @@
       hx-get="/whiteboard/{{.WS.ID}}/panel/guide" hx-trigger="load, cw:revision from:body" hx-swap="innerHTML"></section>
     <section class="tabpanel" data-panel="checks" id="checks-panel" hidden
       hx-get="/whiteboard/{{.WS.ID}}/panel/checks" hx-trigger="load, cw:revision from:body" hx-swap="innerHTML"></section>
+    <nav class="tabs bb-tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-bbtab="sel">Selection</button>
+      <button role="tab" aria-selected="false" data-bbtab="cuts">Cut list</button>
+      <button role="tab" aria-selected="false" data-bbtab="checks">Checks <span class="count" id="bb-check-count"></span></button>
+    </nav>
+    <section class="bb-panel" id="bb-sel"></section>
+    <section class="bb-panel" id="bb-cuts" hidden></section>
+    <section class="bb-panel" id="bb-checks" hidden></section>
   </aside>
 </div>
 
@@ -77,6 +120,7 @@
   <div><h2>This workspace was deleted</h2><p><a class="btn primary" href="/">Back to workspaces</a></p></div>
 </div>
 <script src="/static/canvas.js?v={{.AssetVersion}}"></script>
+<script src="/static/breadboard.js?v={{.AssetVersion}}"></script>
 </body></html>
 {{end}}
 

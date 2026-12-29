@@ -14,7 +14,7 @@
   "width": 160,
   "height": 320,
   "color": "#1f2937",
-  "source": "DOIT ESP32 DevKit V1 (30 pin) pinout; ESP32 datasheet v4",
+  "source": "DOIT ESP32 DevKit V1 (30 pin) pinout; ESP32 datasheet v4; footprint: 51.5 x 28.3 mm board, rows taken as 25.4 mm apart; clones vary, measure yours",
   "pins": [
     {
       "id": "EN",
@@ -401,5 +401,165 @@
       "voltage": 3.3
     }
   ],
+  "footprint": {
+    "body": {
+      "x": -7.97,
+      "y": -1.45,
+      "width": 51.5,
+      "height": 28.3
+    },
+    "pins": [
+      {
+        "pin": "EN",
+        "x": 0,
+        "y": 10
+      },
+      {
+        "pin": "GPIO36",
+        "x": 1,
+        "y": 10
+      },
+      {
+        "pin": "GPIO39",
+        "x": 2,
+        "y": 10
+      },
+      {
+        "pin": "GPIO34",
+        "x": 3,
+        "y": 10
+      },
+      {
+        "pin": "GPIO35",
+        "x": 4,
+        "y": 10
+      },
+      {
+        "pin": "GPIO32",
+        "x": 5,
+        "y": 10
+      },
+      {
+        "pin": "GPIO33",
+        "x": 6,
+        "y": 10
+      },
+      {
+        "pin": "GPIO25",
+        "x": 7,
+        "y": 10
+      },
+      {
+        "pin": "GPIO26",
+        "x": 8,
+        "y": 10
+      },
+      {
+        "pin": "GPIO27",
+        "x": 9,
+        "y": 10
+      },
+      {
+        "pin": "GPIO14",
+        "x": 10,
+        "y": 10
+      },
+      {
+        "pin": "GPIO12",
+        "x": 11,
+        "y": 10
+      },
+      {
+        "pin": "GPIO13",
+        "x": 12,
+        "y": 10
+      },
+      {
+        "pin": "GND1",
+        "x": 13,
+        "y": 10
+      },
+      {
+        "pin": "VIN",
+        "x": 14,
+        "y": 10
+      },
+      {
+        "pin": "GPIO23",
+        "x": 0,
+        "y": 0
+      },
+      {
+        "pin": "GPIO22",
+        "x": 1,
+        "y": 0
+      },
+      {
+        "pin": "GPIO1",
+        "x": 2,
+        "y": 0
+      },
+      {
+        "pin": "GPIO3",
+        "x": 3,
+        "y": 0
+      },
+      {
+        "pin": "GPIO21",
+        "x": 4,
+        "y": 0
+      },
+      {
+        "pin": "GPIO19",
+        "x": 5,
+        "y": 0
+      },
+      {
+        "pin": "GPIO18",
+        "x": 6,
+        "y": 0
+      },
+      {
+        "pin": "GPIO5",
+        "x": 7,
+        "y": 0
+      },
+      {
+        "pin": "GPIO17",
+        "x": 8,
+        "y": 0
+      },
+      {
+        "pin": "GPIO16",
+        "x": 9,
+        "y": 0
+      },
+      {
+        "pin": "GPIO4",
+        "x": 10,
+        "y": 0
+      },
+      {
+        "pin": "GPIO2",
+        "x": 11,
+        "y": 0
+      },
+      {
+        "pin": "GPIO15",
+        "x": 12,
+        "y": 0
+      },
+      {
+        "pin": "GND2",
+        "x": 13,
+        "y": 0
+      },
+      {
+        "pin": "3V3",
+        "x": 14,
+        "y": 0
+      }
+    ]
+  },
   "builtin": true
 }

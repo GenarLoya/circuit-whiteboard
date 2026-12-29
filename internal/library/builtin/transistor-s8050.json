@@ -42,5 +42,31 @@
       "required": true
     }
   ],
+  "footprint": {
+    "body": {
+      "x": 0.24,
+      "y": -1.8,
+      "width": 4.6,
+      "height": 3.6
+    },
+    "pins": [
+      {
+        "pin": "E",
+        "x": 0,
+        "y": 0
+      },
+      {
+        "pin": "B",
+        "x": 1,
+        "y": 0
+      },
+      {
+        "pin": "C",
+        "x": 2,
+        "y": 0
+      }
+    ]
+  },
+  "source": "footprint: TO-92, E-B-C, leads spread to 2.54 mm",
   "builtin": true
 }

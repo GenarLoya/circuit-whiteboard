@@ -36,5 +36,18 @@
       "role": "passive"
     }
   ],
+  "footprint": {
+    "body": {
+      "x": 0,
+      "y": 0,
+      "width": 6.3,
+      "height": 2.4
+    },
+    "leads": {
+      "min": 3,
+      "max": 20
+    }
+  },
+  "source": "footprint: 1/4 W axial, 6.3 x 2.4 mm",
   "builtin": true
 }

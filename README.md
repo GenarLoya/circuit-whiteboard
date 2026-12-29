@@ -46,9 +46,32 @@ Parts and wires are drawn with hand-sketched strokes that stay the same between 
 
 Edits from anyone, human or agent, appear for everyone at once. Changes made by others flash on the canvas and show who made them, and the top bar lists who is connected.
 
+## Building on a breadboard with solid-core cables
+
+The **Breadboard** view shows the same circuit to scale on real breadboards, routes flat cables with as few crossings as it can, and tells you how long to cut each one. It is an alternative to Dupont jumpers when you want a tidy build.
+
+**What you need:** solid-core wire of about 22 to 24 AWG (0.5 to 0.65 mm). The strands inside a solid Ethernet installation cable work well. Ethernet *patch* cords are usually stranded and do not plug in reliably.
+
+1. Draw the circuit in the **Schematic** view, then switch to **Breadboard**.
+2. Add your boards: 830, 400 or 170 points. If the rails of your board are interrupted in the middle, select the board and say so. Check with a multimeter when in doubt.
+3. Drag each part from the list into the holes. <kbd>R</kbd> rotates. Green rings are good holes, red ones cannot be used, and orange marks pins that would have no free hole left for a cable because the part covers it. Drag the leads of a resistor or LED one by one.
+4. Drag parts that do not plug in, such as motors, beside the board, or click them in the list. Drag a **power rail** part onto the pair of rails it stands for.
+5. Press **Auto-wire**, or drag from one free hole to another to add a cable yourself. Auto-wire keeps the cables you edited or cut. **Checks** lists what is still missing or shorted.
+6. Select a cable to see its segments. Drag the squares and dots to shape it. If a real distance is different, for example to a sensor in another box, type what you measured: the cut length follows.
+7. Open **Cut list**, cut the cables by number and tick them off. A ticked cable keeps its route and length while you change the rest. **Download CSV** saves the list.
+
+| | |
+|---|---|
+| Cut length | The path (2.54 mm per hole) + two stripped tips + slack, rounded up to a whole millimeter |
+| Stripped tip | 7 mm by default. Too short makes a loose contact, too long can touch the next hole |
+| Slack | 3 mm by default, for the bends. Raise it if your first cables come out tight |
+| *Estimated* | One end is at a part without a footprint, which is not to scale. Measure that segment |
+
+Boards differ between brands, mostly in the distance from the rails to the main rows, and two separate boards are rarely a whole number of holes apart. **Cut one cable that reaches the rails and one that joins two boards, try them, and adjust before cutting the rest.** ESP32 modules differ too: on the 38-pin DevKitC the pin rows are 10 holes apart, on the Keyestudio core board 9. Pick the one that matches yours.
+
 ## Components
 
-The built-in parts are ESP32 DevKit V1, Arduino Uno and Nano, Raspberry Pi Pico, resistor, capacitor, LED, push button, potentiometer, DHT22, HC-SR04, SSD1306 OLED, SG90 servo, 5 V relay module, breadboard power rail, USB 5 V supply and battery holder. Their pin data (roles, capabilities, voltage levels) is in `internal/library/builtin/*.json`.
+The built-in parts are ESP32 DevKit V1, ESP32 DevKitC V4, Keyestudio ESP32 Core Board, Arduino Uno and Nano, Raspberry Pi Pico, resistor, capacitor, LED, push button, potentiometer, DHT22, HC-SR04, SSD1306 OLED, SG90 servo, 5 V relay module, breadboard power rail, USB 5 V supply and battery holder. Their pin data (roles, capabilities, voltage levels) is in `internal/library/builtin/*.json`.
 
 You can add your own parts in four ways:
 
@@ -77,7 +100,8 @@ Layout:
 - `internal/circuit`: netlist, checks, wiring guide and layout
 - `internal/realtime`: SSE and presence
 - `internal/api`: the REST API
-- `internal/web`: htmx pages and `static/canvas.js`
+- `internal/breadboard`: breadboard geometry, seating rules, cable routing and cut list
+- `internal/web`: htmx pages, `static/canvas.js` (schematic) and `static/breadboard.js`
 - `internal/mcpserver`: the MCP server
 - `internal/library`: the component catalog
 - `internal/db`: SQLite, the data-directory lock and schema migrations
@@ -86,7 +110,7 @@ Layout:
 
 Schema changes are [goose](https://github.com/pressly/goose) SQL files in `internal/db/migrations/`, embedded in the binary and applied automatically on startup, each in its own transaction.
 
-1. Create the next numbered file, `internal/db/migrations/00002_add_wire_notes.sql`: five digits, one more than the newest file. (If you have the `goose` CLI installed, `goose -dir internal/db/migrations create -s add_wire_notes sql` does the same.)
+1. Create the next numbered file, `internal/db/migrations/00003_add_wire_notes.sql`: five digits, one more than the newest file. (If you have the `goose` CLI installed, `goose -dir internal/db/migrations create -s add_wire_notes sql` does the same.)
 2. Write the change under `-- +goose Up` and how to undo it under `-- +goose Down`:
    ```sql
    -- +goose Up

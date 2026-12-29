@@ -46,5 +46,36 @@
       "internalNet": "2"
     }
   ],
+  "footprint": {
+    "body": {
+      "x": -0.46,
+      "y": 0.81,
+      "width": 6,
+      "height": 6
+    },
+    "pins": [
+      {
+        "pin": "1a",
+        "x": 0,
+        "y": 3
+      },
+      {
+        "pin": "1b",
+        "x": 0,
+        "y": 0
+      },
+      {
+        "pin": "2a",
+        "x": 2,
+        "y": 3
+      },
+      {
+        "pin": "2b",
+        "x": 2,
+        "y": 0
+      }
+    ]
+  },
+  "source": "footprint: 6 x 6 mm tactile switch across the channel",
   "builtin": true
 }

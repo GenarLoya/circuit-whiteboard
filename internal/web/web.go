@@ -47,6 +47,7 @@ type sideOpt struct{ V, L string }
 func funcs() template.FuncMap {
 	return template.FuncMap{
 		"join":      strings.Join,
+		"footprint": footprintJSON,
 		"sides":     func() []sideOpt { return []sideOpt{{"l", "left"}, {"r", "right"}, {"t", "top"}, {"b", "bottom"}} },
 		"propTypes": func() []string { return []string{library.PropString, library.PropNumber, library.PropEnum} },
 		"pinRow": func(p library.Pin, roles []string) map[string]any {
@@ -216,9 +217,10 @@ func (w *Web) deleteWorkspace(rw http.ResponseWriter, r *http.Request) {
 
 type editorData struct {
 	page
-	WS        *model.Snapshot
-	ShareLink string
-	Groups    []group
+	WS         *model.Snapshot
+	ShareLink  string
+	Groups     []group
+	Breadboard bool // which view opens first
 }
 
 type group struct {
@@ -281,7 +283,7 @@ func (w *Web) editor(rw http.ResponseWriter, r *http.Request) {
 	}
 	p := w.page(r, snap.Name)
 	w.render(rw, 200, "editor", editorData{page: p, WS: snap, ShareLink: p.BaseURL + "/whiteboard/" + snap.ID,
-		Groups: groups(w.app.Lib.List())})
+		Groups: groups(w.app.Lib.List()), Breadboard: r.URL.Query().Get("view") == "breadboard"})
 }
 
 func (w *Web) palette(rw http.ResponseWriter, r *http.Request) {
@@ -616,7 +618,23 @@ func parseForm(r *http.Request) library.ComponentType {
 		}
 		t.Props = append(t.Props, pr)
 	}
+	// The form does not edit the footprint; a hidden field carries it through.
+	if raw := f.Get("footprint"); raw != "" {
+		var fp library.Footprint
+		if json.Unmarshal([]byte(raw), &fp) == nil {
+			t.Footprint = &fp
+		}
+	}
 	return t
+}
+
+// footprintJSON encodes a footprint for the component form's hidden field.
+func footprintJSON(fp *library.Footprint) string {
+	if fp == nil {
+		return ""
+	}
+	b, _ := json.Marshal(fp)
+	return string(b)
 }
 
 // autoLayout fills missing pin offsets (20-unit spacing per side) and sizes.

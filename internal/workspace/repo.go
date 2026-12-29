@@ -39,10 +39,10 @@ func (s *Service) load(ctx context.Context, id string) (*model.Snapshot, error) 
 	if ok {
 		return snap, nil
 	}
-	snap = &model.Snapshot{Instances: []model.Instance{}, Wires: []model.Wire{}}
+	snap = &model.Snapshot{Instances: []model.Instance{}, Wires: []model.Wire{}, Boards: []model.Board{}, Placements: []model.Placement{}, Cables: []model.Cable{}}
 	var c, u string
-	err := s.db.QueryRowContext(ctx, `SELECT id, name, description, revision, created_at, updated_at FROM workspaces WHERE id = ?`, id).
-		Scan(&snap.ID, &snap.Name, &snap.Description, &snap.Revision, &c, &u)
+	err := s.db.QueryRowContext(ctx, `SELECT id, name, description, revision, created_at, updated_at, tip_mm, slack_mm, next_cable FROM workspaces WHERE id = ?`, id).
+		Scan(&snap.ID, &snap.Name, &snap.Description, &snap.Revision, &c, &u, &snap.Cutting.TipMM, &snap.Cutting.SlackMM, &snap.Cutting.NextCable)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, errf(CodeNotFound, "workspace %q not found", id)
 	}
@@ -95,6 +95,9 @@ func (s *Service) load(ctx context.Context, id string) (*model.Snapshot, error) 
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
+	if err := s.loadLayout(ctx, snap); err != nil {
+		return nil, err
+	}
 	s.mu.Lock()
 	s.cache[id] = snap
 	s.mu.Unlock()
@@ -112,8 +115,10 @@ func (s *Service) persist(ctx context.Context, snap *model.Snapshot, op *model.O
 			tx.Rollback()
 		}
 	}()
-	res, err := tx.ExecContext(ctx, `UPDATE workspaces SET name = ?, description = ?, revision = ?, updated_at = ? WHERE id = ? AND revision = ?`,
-		snap.Name, snap.Description, op.Revision, ts(op.At), snap.ID, op.Revision-1)
+	res, err := tx.ExecContext(ctx, `UPDATE workspaces SET name = ?, description = ?, revision = ?, updated_at = ?,
+		tip_mm = ?, slack_mm = ?, next_cable = ? WHERE id = ? AND revision = ?`,
+		snap.Name, snap.Description, op.Revision, ts(op.At),
+		snap.Cutting.TipMM, snap.Cutting.SlackMM, snap.Cutting.NextCable, snap.ID, op.Revision-1)
 	if err != nil {
 		return err
 	}
@@ -148,6 +153,8 @@ func (s *Service) persist(ctx context.Context, snap *model.Snapshot, op *model.O
 					waypoints = excluded.waypoints, last_rev = excluded.last_rev`,
 					snap.ID, w.ID, w.A.Instance, w.A.Pin, w.B.Instance, w.B.Pin, w.Color, w.Label, mustJSON(wp), w.LastRev)
 			}
+		default:
+			err = persistLayoutChange(ctx, tx, snap.ID, c)
 		}
 		if err != nil {
 			return err

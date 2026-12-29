@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 
+	"circuitwb/internal/breadboard"
 	"circuitwb/internal/circuit"
 	"circuitwb/internal/library"
 	"circuitwb/internal/model"
@@ -44,6 +45,11 @@ func (a *API) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET "+p+"/workspaces/{id}/netlist", a.netlist)
 	mux.HandleFunc("GET "+p+"/workspaces/{id}/wiring-guide", a.guide)
 	mux.HandleFunc("GET "+p+"/workspaces/{id}/checks", a.checks)
+
+	mux.HandleFunc("GET "+p+"/workspaces/{id}/breadboard", a.breadboard)
+	mux.HandleFunc("GET "+p+"/workspaces/{id}/breadboard/preview", a.previewPlacement)
+	mux.HandleFunc("GET "+p+"/workspaces/{id}/cut-list", a.cutList)
+	mux.HandleFunc("GET "+p+"/breadboards", a.boardKinds)
 
 	mux.HandleFunc("GET "+p+"/library", a.listLibrary)
 	mux.HandleFunc("POST "+p+"/library", a.createType)
@@ -236,6 +242,7 @@ type writeResult struct {
 	Workspace *model.Workspace  `json:"workspace,omitempty"`
 	Operation *model.Operation  `json:"operation"`
 	Refs      map[string]string `json:"refs,omitempty"`
+	Notices   []string          `json:"notices,omitempty"`
 }
 
 func (a *API) single(opName, idParam string) http.HandlerFunc {
@@ -285,10 +292,13 @@ func (a *API) apply(w http.ResponseWriter, r *http.Request, base *int64, ops []w
 	if actor.Kind == model.ActorAgent && a.OnAgentActivity != nil {
 		a.OnAgentActivity(id, actor.Name)
 	}
-	out := writeResult{Revision: res.Revision, Operation: res.Operation, Refs: res.Refs}
+	out := writeResult{Revision: res.Revision, Operation: res.Operation, Refs: res.Refs, Notices: res.Notices}
 	if len(ops) == 1 && len(res.Operation.Changes) > 0 {
 		// the primary entity is the one the op named (cascaded wire deletes follow it)
 		for _, c := range res.Operation.Changes {
+			if c.Entity != model.EntityInstance && c.Entity != model.EntityWire && c.Entity != model.EntityWorkspace {
+				continue // breadboard changes cascaded from the part
+			}
 			if (ops[0].Op == workspace.OpAddWire || ops[0].Op == workspace.OpUpdateWire || ops[0].Op == workspace.OpRemoveWire) != (c.Entity == model.EntityWire) {
 				continue
 			}
@@ -374,6 +384,79 @@ func (a *API) checks(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"revision": snap.Revision, "warnings": circuit.Check(snap, a.Lib)})
+}
+
+// ---- breadboard ----
+
+func (a *API) breadboard(w http.ResponseWriter, r *http.Request) {
+	v, err := a.WS.Breadboard(r.Context(), r.PathValue("id"))
+	if err != nil {
+		WriteError(w, err)
+		return
+	}
+	if wantsText(r) {
+		writeText(w, v.Text())
+		return
+	}
+	writeJSON(w, http.StatusOK, v)
+}
+
+func (a *API) cutList(w http.ResponseWriter, r *http.Request) {
+	v, err := a.WS.Breadboard(r.Context(), r.PathValue("id"))
+	if err != nil {
+		WriteError(w, err)
+		return
+	}
+	cl := v.CutList()
+	switch r.URL.Query().Get("format") {
+	case "csv":
+		w.Header().Set("Content-Type", "text/csv; charset=utf-8")
+		w.Header().Set("Content-Disposition", `attachment; filename="cut-list.csv"`)
+		io.WriteString(w, cl.CSV())
+	case "text":
+		writeText(w, cl.Text())
+	default:
+		writeJSON(w, http.StatusOK, cl)
+	}
+}
+
+// previewPlacement tells which holes a part would use, without placing it.
+func (a *API) previewPlacement(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+	op := workspace.Op{Op: workspace.OpPlacePart, ID: q.Get("component"), Mode: q.Get("mode"), At: q.Get("at"), At2: q.Get("at2")}
+	for name, dst := range map[string]**float64{"x": &op.X, "y": &op.Y, "x2": &op.X2, "y2": &op.Y2} {
+		if s := q.Get(name); s != "" {
+			v, err := strconv.ParseFloat(s, 64)
+			if err != nil {
+				writeErr(w, http.StatusBadRequest, "bad_request", name+" must be a number", nil)
+				return
+			}
+			*dst = &v
+		}
+	}
+	if s := q.Get("rotation"); s != "" {
+		v, err := strconv.Atoi(s)
+		if err != nil {
+			writeErr(w, http.StatusBadRequest, "bad_request", "rotation must be a number", nil)
+			return
+		}
+		op.Rotation = &v
+	}
+	p, err := a.WS.PreviewPlacement(r.Context(), r.PathValue("id"), op)
+	if err != nil {
+		WriteError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, p)
+}
+
+func (a *API) boardKinds(w http.ResponseWriter, r *http.Request) {
+	out := []*breadboard.Template{}
+	for _, k := range breadboard.Kinds {
+		t, _ := breadboard.TemplateFor(k)
+		out = append(out, t)
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"pitchMm": breadboard.PitchMM, "boards": out})
 }
 
 // ---- library ----
