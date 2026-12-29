@@ -286,10 +286,11 @@ dialog menu { display: flex; justify-content: flex-end; padding: 0; margin: 0; }
 #bb-canvas.panning { cursor: grabbing; } #bb-canvas.can-wire { cursor: crosshair; }
 body:not(.view-breadboard) :is(#bb-canvas, .bb-empty, .bb-side, .bb-tabs, .bb-panel) { display: none; }
 .view-breadboard #canvas { visibility: hidden; }
-.view-breadboard :is(.palette, .panel-foot, .palette-head input, .tabs:not(.bb-tabs), .tabpanel) { display: none; }
+.view-breadboard :is(.tabs:not(.bb-tabs), .tabpanel) { display: none; }
 .bb-dragging, .bb-dragging * { cursor: grabbing !important; }
 .warn-text { color: var(--warn); }
-.bb-side { overflow: auto; flex: 1; padding: 12px 10px; }
+.bb-side { overflow: auto; flex: 0 1 auto; max-height: 50%; padding: 12px 10px; border-bottom: 1.5px dashed var(--line-soft); }
+.view-breadboard .palette .pal-item { touch-action: none; }
 .bb-side ul { list-style: none; margin: 0; padding: 0; }
 .bb-side .bb-item { touch-action: none; }
 .bb-side #bb-autowire { width: 100%; justify-content: center; } .btn:disabled { opacity: .5; cursor: default; }

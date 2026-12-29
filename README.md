@@ -54,7 +54,7 @@ The **Breadboard** view shows the same circuit to scale on real breadboards, rou
 
 1. Draw the circuit in the **Schematic** view, then switch to **Breadboard**.
 2. Add your boards: 830, 400 or 170 points. If the rails of your board are interrupted in the middle, select the board and say so. Check with a multimeter when in doubt.
-3. Drag each part from the list into the holes. <kbd>R</kbd> rotates. Green rings are good holes, red ones cannot be used, and orange marks pins that would have no free hole left for a cable because the part covers it. Drag the leads of a resistor or LED one by one.
+3. Drag each part from the list into the holes. You can also drag new parts from the catalog below it: they are added to the schematic too. <kbd>R</kbd> rotates. Green rings are good holes, red ones cannot be used, and orange marks pins that would have no free hole left for a cable because the part covers it. Drag the leads of a resistor or LED one by one.
 4. Drag parts that do not plug in, such as motors, beside the board, or click them in the list. Drag a **power rail** part onto the pair of rails it stands for.
 5. Press **Auto-wire**, or drag from one free hole to another to add a cable yourself. Auto-wire keeps the cables you edited or cut. **Checks** lists what is still missing or shorted.
 6. Select a cable to see its segments. Drag the squares and dots to shape it. If a real distance is different, for example to a sensor in another box, type what you measured: the cut length follows.

@@ -303,3 +303,19 @@ func TestPreviewPlacement(t *testing.T) {
 		t.Error("a preview changed the workspace")
 	}
 }
+
+func TestPreviewNewPart(t *testing.T) {
+	s, _, id := setup(t)
+	mustApply(t, s, id, human, boardOp("830", 0, 0))
+	p, err := s.PreviewPlacement(context.Background(), id, Op{Type: "led", At: "BB1.a5"})
+	if err != nil || !p.OK || len(p.Pins) != 2 {
+		t.Fatalf("%+v, %v", p, err)
+	}
+	if _, err := s.PreviewPlacement(context.Background(), id, Op{Type: "nope", At: "BB1.a5"}); err == nil {
+		t.Error("unknown type accepted")
+	}
+	if snap, _ := s.Get(context.Background(), id); len(snap.Instances) != 0 || snap.Revision != 1 {
+		t.Error("a preview added the part")
+	}
+	refuse(t, s, id, "is not over a hole", Op{Op: OpAddComponent, Type: "led", Ref: "new"}, Op{Op: OpPlacePart, ID: "new", X: f(63), Y: f(15)})
+}

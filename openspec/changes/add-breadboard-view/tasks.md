@@ -41,6 +41,7 @@
 - [x] 6.4 Add the cable panel (segments, typed distances, color, cut mark); verify that typing a distance changes the cut length by the difference
 - [x] 6.5 Add the cut list panel with settings, checks, row selection and CSV download; verify the totals match the API
 - [x] 6.6 Add a README guide covering solid-core wire, tips, slack and differences between board brands; verify its steps in the running app
+- [x] 6.7 Let users add catalog parts from the breadboard view, added to the schematic and placed in one revision; verify in the browser with a seated part, a rejected drop and a click
 
 ## 7. Integration checks
 

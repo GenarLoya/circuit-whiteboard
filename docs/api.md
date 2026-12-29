@@ -89,6 +89,7 @@ curl -s "$U/api/v1/workspaces/$W/cut-list?format=csv" -o cut-list.csv
 curl -s $U/api/v1/breadboards                                # holes and strips of each board kind
 # which holes a part would use, without placing it
 curl -s "$U/api/v1/workspaces/$W/breadboard/preview?component=U1&at=BB1.i20"
+curl -s "$U/api/v1/workspaces/$W/breadboard/preview?type=led&at=BB1.a20"   # for a part not added yet
 ```
 
 Changes go through the batch endpoint above:

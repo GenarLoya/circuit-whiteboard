@@ -66,13 +66,21 @@ func sameTypes(a, b []*library.ComponentType) bool {
 	return true
 }
 
-// PreviewPlacement evaluates a place_part operation without applying it.
+// PreviewPlacement evaluates a place_part operation without applying it. With
+// op.Type set, it is for a new part of that type instead of an existing one.
 func (s *Service) PreviewPlacement(ctx context.Context, id string, op Op) (*breadboard.SeatPreview, error) {
 	snap, err := s.Get(ctx, id)
 	if err != nil {
 		return nil, err
 	}
 	a := &applier{svc: s, orig: snap, work: snap, refs: map[string]string{}, changes: map[string]*model.Change{}}
+	if op.Type != "" {
+		a.work = snap.Clone()
+		if err := a.apply(Op{Op: OpAddComponent, Type: op.Type, Ref: "new"}, 0); err != nil {
+			return nil, err
+		}
+		op.ID = "new"
+	}
 	pl, err := a.placementOf(op)
 	if err != nil {
 		return nil, err

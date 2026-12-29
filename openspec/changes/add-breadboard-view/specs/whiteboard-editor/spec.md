@@ -18,7 +18,11 @@ The editor SHALL let users switch between the schematic and a breadboard view of
 - **THEN** it appears in open breadboard views without a reload
 
 ### Requirement: Editing the breadboard layout
-In the breadboard view users SHALL be able to add, move and remove boards, drag parts from the unplaced list into holes, move and rotate parts, draw cables by dragging between free holes or off-board pins, and run auto-wire.
+In the breadboard view users SHALL be able to add, move and remove boards, drag parts from the unplaced list or the component catalog into holes, move and rotate parts, draw cables by dragging between free holes or off-board pins, and run auto-wire.
+
+#### Scenario: Add a new part
+- **WHEN** a user drags a part from the catalog into free holes in the breadboard view
+- **THEN** one revision adds it to the schematic and seats it there, and a rejected drop adds nothing
 
 #### Scenario: Seating feedback
 - **WHEN** a user drags a part over a board

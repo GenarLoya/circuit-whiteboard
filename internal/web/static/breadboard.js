@@ -25,6 +25,7 @@
   const S = {
     v: null, // GET /breadboard
     kinds: new Map(), // board kind -> template
+    types: new Map(), // component type id -> definition
     holes: new Map(), // "x,y" -> {board, name, strip, x, y}
     strips: new Map(), // strip id -> holes
     pins: new Map(), // "x,y" -> {part, pin}
@@ -387,8 +388,9 @@
   const turn = (p, times) => { let q = { x: p.x, y: p.y }; for (let i = 0; i < times; i++) q = { x: -q.y, y: q.x }; return q; };
 
   // startPart begins dragging a part; p is its placement or an unplaced entry.
+  // With p.type it is a new part from the catalog.
   function startPart(e, p, placed, lead) {
-    drag = { kind: "part", id: p.instance, des: p.designator, rail: placed ? p.mode === "rail" : p.rail, canSeat: placed ? undefined : p.canSeat, sx: e.clientX, sy: e.clientY,
+    drag = { kind: "part", id: p.type ? "new" : p.instance, type: p.type, des: p.designator, rail: placed ? p.mode === "rail" : p.rail, canSeat: placed ? undefined : p.canSeat, sx: e.clientX, sy: e.clientY,
       rotation: placed ? p.rotation : 0, moved: false, placed, last: "", op: null, ok: false, flexible: placed ? p.flexible : p.leadSpan > 0 };
     if (placed && p.mode !== "rail") {
       const w = toWorld(e);
@@ -448,7 +450,7 @@
   async function preview(op, d) {
     const seq = ++ghostSeq;
     const q = new URLSearchParams();
-    q.set("component", op.id);
+    if (d.type) q.set("type", d.type); else q.set("component", op.id);
     for (const k of ["mode", "x", "y", "x2", "y2", "rotation"]) if (op[k] !== undefined) q.set(k, op[k]);
     const r = await fetch(API + "/breadboard/preview?" + q).catch(() => null);
     const pv = r && r.ok ? await r.json() : null;
@@ -500,8 +502,8 @@
     cancelDrag();
     if (!op) return;
     if (S.sel && S.sel.kind === "cable") S.sel = null;
-    const r = await apply([op]); // a rejected drop leaves the part where it was
-    if (r) select("part", d.id);
+    const r = await apply(withNew(d, op)); // a rejected drop changes nothing
+    if (r) select("part", d.type ? r.refs.new : d.id);
   }
   function cancelDrag() {
     window.removeEventListener("pointermove", movePart);
@@ -513,13 +515,15 @@
     tooltip.hidden = true;
     body.classList.remove("bb-dragging");
   }
+  // withNew adds a catalog part to the circuit in the same revision.
+  const withNew = (p, op) => (p.type ? [{ op: "add_component", type: p.type, ref: "new" }, op] : [op]);
   // besideBoards places a part without a position: next to the boards, or on
   // the first rails if it stands for power rails.
   function besideBoards(p) {
-    if (!p.rail) { apply([{ op: "place_part", id: p.id, mode: "off-board" }]); return; }
+    if (!p.rail) { apply(withNew(p, { op: "place_part", id: p.id, mode: "off-board" })); return; }
     const taken = S.v.placements.filter((q) => q.mode === "rail").map((q) => q.board + "." + q.side);
     for (const b of S.v.boards) if (S.kinds.get(b.kind).rails) for (const side of ["top", "bottom"]) {
-      if (!taken.includes(b.id + "." + side)) { apply([{ op: "place_part", id: p.id, mode: "rail", at: b.id + "." + side }]); return; }
+      if (!taken.includes(b.id + "." + side)) { apply(withNew(p, { op: "place_part", id: p.id, mode: "rail", at: b.id + "." + side })); return; }
     }
     CW.toast("Add a board with power rails first", "error");
   }
@@ -753,7 +757,7 @@
     list.innerHTML = `<h4>Parts to place <span class="muted">${u.length}</span></h4>` + (u.length
       ? `<ul>${u.map((p) => `<li class="pal-item bb-item" data-id="${esc(p.instance)}" tabindex="0" title="${p.rail ? "Drag onto a pair of rails" : p.canSeat ? "Drag into the holes, or click to put it beside the boards" : "Drag beside the boards, or click"}">
           <span class="swatch" style="background:${esc(p.color || "#334155")}"></span><span class="pal-name">${esc(p.designator)} <span class="muted">${esc(p.name)}</span></span>${p.canSeat || p.rail ? "" : '<span class="tag">beside</span>'}</li>`).join("")}</ul>`
-      : `<p class="muted small">${S.v.placements.length ? "Every part is placed." : "Add parts in the schematic first."}</p>`);
+      : `<p class="muted small">${S.v.placements.length ? "Every part is placed." : "Drag parts from the catalog below."}</p>`);
     $("#bb-autowire").disabled = !S.v.placements.length;
   }
   list.addEventListener("pointerdown", (e) => {
@@ -769,6 +773,38 @@
     const p = S.v.unplaced.find((x) => x.instance === it.dataset.id);
     if (p) besideBoards({ id: p.instance, rail: p.rail });
   });
+  // the catalog also adds new parts here; canvas.js handles it for the schematic
+  const palette = $("#palette");
+  async function catalogPart(it) {
+    if (!S.types.has(it.dataset.type)) {
+      const lib = await fetch("/api/v1/library").then((r) => r.json()).catch(() => null);
+      if (lib) S.types = new Map(lib.components.map((t) => [t.id, t]));
+    }
+    const t = S.types.get(it.dataset.type);
+    if (!t) { CW.toast("Could not load this part", "error"); return null; }
+    const f = t.footprint;
+    return { type: t.id, designator: t.name, rail: t.id === "breadboard-power-rail", canSeat: !!f && !f.offBoard, leadSpan: f && f.leads ? f.leads.min : 0 };
+  }
+  palette.addEventListener("pointerdown", async (e) => {
+    const it = e.target.closest(".pal-item");
+    if (!active() || !it || e.button !== 0 || drag || !S.v) return;
+    let up = false;
+    const released = () => { up = true; };
+    window.addEventListener("pointerup", released, { once: true });
+    const p = await catalogPart(it);
+    window.removeEventListener("pointerup", released);
+    if (!p || drag) return;
+    if (up) besideBoards({ id: "new", type: p.type, rail: p.rail }); else startPart(e, p, false);
+  });
+  palette.addEventListener("dragstart", (e) => { if (active()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  palette.addEventListener("click", (e) => { if (active() && e.target.closest(".pal-item")) e.stopImmediatePropagation(); }, true);
+  palette.addEventListener("keydown", async (e) => {
+    const it = e.target.closest(".pal-item");
+    if (!active() || !it || e.key !== "Enter" || !S.v) return;
+    e.stopImmediatePropagation();
+    const p = await catalogPart(it);
+    if (p) besideBoards({ id: "new", type: p.type, rail: p.rail });
+  }, true);
   $("#bb-side").addEventListener("click", async (e) => {
     const b = e.target.closest("[data-board]");
     if (b) { const first = !S.v || !S.v.boards.length; if (await apply([{ op: "add_board", kind: b.dataset.board }]) && first) fit(); return; }

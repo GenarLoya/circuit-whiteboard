@@ -423,7 +423,7 @@ func (a *API) cutList(w http.ResponseWriter, r *http.Request) {
 // previewPlacement tells which holes a part would use, without placing it.
 func (a *API) previewPlacement(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
-	op := workspace.Op{Op: workspace.OpPlacePart, ID: q.Get("component"), Mode: q.Get("mode"), At: q.Get("at"), At2: q.Get("at2")}
+	op := workspace.Op{Op: workspace.OpPlacePart, ID: q.Get("component"), Type: q.Get("type"), Mode: q.Get("mode"), At: q.Get("at"), At2: q.Get("at2")}
 	for name, dst := range map[string]**float64{"x": &op.X, "y": &op.Y, "x2": &op.X2, "y2": &op.Y2} {
 		if s := q.Get(name); s != "" {
 			v, err := strconv.ParseFloat(s, 64)
